@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Run VÆB run</title>
+<meta name="description" content="Grab the RÚV mic and run! Race down Hringbraut in Reykjavík as one of the VÆB brothers, with news-man Ari Páll right behind you. A 3D running game for keyboard and phone.">
+<meta property="og:title" content="Run, VÆB, run!">
+<meta property="og:description" content="Grab the RÚV mic and run! Race down Hringbraut in Reykjavík as one of the VÆB brothers, with news-man Ari Páll right behind you. A 3D running game for keyboard and phone.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='3' y='1' width='10' height='9' fill='%231f66b5'/%3E%3Crect x='6' y='3' width='4' height='5' fill='%23fff'/%3E%3Crect x='7' y='10' width='2' height='6' fill='%232b2b35'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#2a1a2e;--cream:#fff3d6;--red:#d8323c;--teal:#1d5263}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:#8fa3b3;color:var(--ink);font:500 17px/1.4 "Pixelify Sans",ui-monospace,Menlo,monospace;overflow:hidden;font-variant-ligatures:none;font-feature-settings:"liga" 0,"clig" 0,"dlig" 0}
+main{position:relative;height:100%;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.box{background:var(--cream);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink)}
+button{font:inherit;font-variant-ligatures:inherit;font-feature-settings:inherit;color:inherit;cursor:pointer;min-height:44px;min-width:44px}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+header{position:absolute;top:12px;left:16px;right:16px;display:flex;gap:10px;align-items:flex-start;pointer-events:none}
+header .box{padding:6px 12px;font-weight:700;font-size:20px;line-height:26px;font-variant-numeric:tabular-nums}
+header button{pointer-events:auto;font-size:15px!important}
+#likes svg{width:20px;height:18px;vertical-align:-2px;margin-right:7px}
+#likes.live{background:#ffd23f}
+.gap{flex:1}
+#powers{position:absolute;left:16px;top:68px;display:grid;gap:9px;pointer-events:none}
+#powers .box{padding:5px 12px;font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+#powers i{width:90px;height:12px;border:2px solid var(--ink);background:#d9cda9}
+#powers b{display:block;height:100%;background:#12a594}
+#powers #bananaBar{background:#f5b915}#powers #flyBar{background:#e8503a}#powers #magnetBar{background:#f062a6}
+#pop{position:absolute;left:0;right:0;top:21%;text-align:center;font-weight:700;font-size:clamp(28px,6vw,46px);line-height:1.1;color:#fff;text-shadow:3px 3px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink);pointer-events:none;opacity:0;transition:opacity .2s}
+#pop.on{opacity:1}
+#panel{position:absolute;left:50%;bottom:max(18px,3%);transform:translateX(-50%);width:min(430px,calc(100% - 24px));padding:16px 22px 20px;text-align:center;max-height:calc(100% - 90px);overflow-y:auto;touch-action:pan-y}
+h1{margin:0;font-size:clamp(34px,7vw,46px);line-height:1.05;color:var(--red)}
+#panel p{margin:8px 0 12px}
+#who{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+#who button{background:#fffaf0;border:3px solid var(--ink);font-weight:700;font-size:16px}
+#who button[aria-pressed=true]{background:var(--teal);color:#fff}
+#who button:focus-visible{outline-color:var(--red);outline-offset:1px}
+dl{display:grid;grid-template-columns:auto auto;gap:0 16px;margin:0 auto 14px;text-align:left;width:fit-content;font-size:16px}
+dt{font-weight:700}dd{margin:0}
+.go{background:var(--red);color:#fff;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);font-weight:700;font-size:20px;padding:6px 26px}
+.go:active{transform:translateY(4px);box-shadow:none}
+#news{position:absolute;inset:0;pointer-events:none}
+#news button{pointer-events:auto}
+#live{position:absolute;top:18px;left:18px;background:var(--red);color:#fff;font-weight:700;font-size:20px;padding:4px 14px;border:3px solid #fff}
+#third{position:absolute;left:0;right:0;bottom:0;background:#14233f;color:#fff;padding:0 max(18px,5vw) 18px}
+#tag{display:inline-block;transform:translateY(-50%);background:var(--red);font-weight:700;font-size:20px;padding:4px 14px}
+#headline{margin:-6px 0 4px;font-size:clamp(25px,5vw,42px);line-height:1.1;font-weight:700;text-wrap:balance}
+#facts{margin:0 0 16px;font-size:clamp(17px,2.6vw,21px);color:#cfdcf0}
+#third .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+#home{background:none;border:3px solid #fff;color:#fff;font-size:17px;padding:6px 18px}
+@media(min-aspect-ratio:115/100){#panel{left:5vw;bottom:auto;top:50%;transform:translateY(-50%)}}
+@media(max-width:520px){header{left:10px;right:10px;gap:7px}#powers{left:10px;top:64px}header .box{padding:5px 8px;font-size:18px}#panel{padding:12px 16px 16px}dl{font-size:15px}}
+@media(max-height:480px){#panel{padding:8px 18px 12px}h1{font-size:28px}#panel p{margin:3px 0 6px;font-size:15px}dl{font-size:14px;margin-bottom:6px}#who{margin-bottom:6px}}
+</style>
+</head>
+<body>
+<main id="stage">
+  <canvas id="c" role="img" aria-label="A VÆB brother in a silver coat running down Hringbraut with a RÚV microphone, chased by Ari Páll"></canvas>
+  <header id="hud" hidden>
+    <div id="metres" class="box">0 m</div>
+    <div id="likes" class="box"><svg viewBox="0 0 10 9" shape-rendering="crispEdges" aria-label="Likes"><path fill="#e0304a" d="M1 1h3v1h2V1h3v1h1v3H9v1H8v1H7v1H6v1H4V8H3V7H2V6H1V5H0V2h1z"/></svg><span id="count">0</span></div>
+    <span class="gap"></span>
+    <button id="menu" class="box">Menu</button>
+    <button id="mute" class="box" aria-pressed="false">Sound</button>
+  </header>
+  <div id="powers"><div id="squad" class="box" hidden>Fans ready</div><div id="ride" class="box" hidden>Hopp<i><b id="rideBar"></b></i></div><div id="banana" class="box" hidden>Banana<i><b id="bananaBar"></b></i></div><div id="fly" class="box" hidden>Jetpack<i><b id="flyBar"></b></i></div><div id="magnet" class="box" hidden>Tiara<i><b id="magnetBar"></b></i></div></div>
+  <div id="pop" aria-live="polite"></div>
+  <section id="panel" class="box">
+    <h1>Run, VÆB, run!</h1>
+    <p id="msg">You have the RÚV mic and Ari Páll the news-man wants it back. Leg it down Hringbraut!</p>
+    <div id="who" role="group" aria-label="Choose a brother"><button id="pick-0" data-i="0">Hálfdán</button><button id="pick-1" data-i="1">Matti</button></div>
+    <dl>
+      <dt>Left, right</dt><dd>Change lane</dd>
+      <dt>Up or space</dt><dd>Jump</dd>
+      <dt>Down</dt><dd>Slide</dd>
+      <dt>On a phone</dt><dd>Swipe</dd>
+    </dl>
+    <button id="go" class="go">Run!</button>
+  </section>
+  <section id="news" hidden>
+    <div id="live">Live</div>
+    <div id="third">
+      <span id="tag">Breaking news</span>
+      <h2 id="headline"></h2>
+      <p id="facts"></p>
+      <div class="row"><button id="again" class="go">Run again</button><button id="home">Title screen</button></div>
+    </div>
+  </section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ---------- Tuning: change these to make the game easier or harder ----------
+const TUNE = {
+  speed: 13, speedUp: .17, speedMax: 29,   // metres per second, and how much it grows each second
+  jump: 8.7, gravity: 22, slideTime: .7,
+  chaseTime: 5,                            // seconds Ari stays right behind you after a stumble
+  liveTime: 8,                             // seconds of double likes
+  fansAt: 100, fansMore: 50,               // hearts needed before the fans help with Ari, and how much more each time
+  highFive: 10, selfie: 15,                // bonus hearts from the crowd and from a superfan
+  flyTime: 6, flyHeight: 7, magnetTime: 10, // seconds with the jetpack and how high it goes, seconds of heart magnet
+  bananaTime: 9, bananaJump: 12.6,          // seconds of super jumps, and how strong they are
+  rideTime: 9, rideSpeed: 1.22             // seconds on the Hopp scooter, and how much faster it goes
+};
+const LANE = 2.3, BUS_H = 2.7, BUS_L = 11, CAR_H = 1.42, CAR_L = 4.2, RAMP = 4.5, FAR = -160, BACK = 45;
+const $ = id => document.getElementById(id);
+const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0], clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let renderer;
+try { renderer = new THREE.WebGLRenderer({canvas: $('c'), antialias: true}); }
+catch (e) { $('msg').textContent = 'The 3D view could not start. The game needs an internet connection the first time, and a browser with WebGL.'; $('go').hidden = true; throw e; }
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+
+// ---------- Pixel textures ----------
+function tex(w, h, paint) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+  paint((x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); }, g);
+  const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; t.anisotropy = 4; return t;
+}
+const lam = o => new THREE.MeshLambertMaterial(typeof o === 'string' ? {color: o} : o);
+const boxGeo = {};
+function box(w, h, d, mat, x = 0, y = 0, z = 0) {
+  const k = [w, h, d].join(), m = new THREE.Mesh(boxGeo[k] = boxGeo[k] || new THREE.BoxGeometry(w, h, d), typeof mat === 'string' ? lam(mat) : mat); m.position.set(x, y, z); return m;
+}
+const EMBLEM = ["....WWWWWWW....","...WW.....WW...","...W.......W...","W..WW.....WW..W","WW..WWWWWWW..WW",".WWW..WWW..WWW.","W..WWW.W.WWW..W","WWWWWWWWWWWWWWW","W..WWW.W.WWW..W",".WWW..WWW..WWW.","WW..WWWWWWW..WW","W..WW.....WW..W","...W.......W...","...WW.....WW...","....WWWWWWW...."];
+const micTex = tex(21, 21, put => { put(0, 0, 21, 21, '#1f66b5'); EMBLEM.forEach((r, y) => [...r].forEach((c, x) => c === 'W' && put(x + 3, y + 3, 1, 1, '#fff'))); });
+
+// ---------- Scene ----------
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(60, 1, .1, 400);
+scene.background = tex(4, 256, (put, g) => { const q = g.createLinearGradient(0, 0, 0, 256); [['#1f7fdc', 0], ['#56b1f2', .28], ['#a9dcf8', .5], ['#ffeec2', .63], ['#d8ecf2', 1]].forEach(([c, s]) => q.addColorStop(s, c)); g.fillStyle = q; g.fillRect(0, 0, 4, 256); });
+scene.fog = new THREE.Fog('#d3ebf5', 60, 158);
+scene.add(new THREE.HemisphereLight('#f2f8ff', '#a8937c', .86));
+const sun = new THREE.DirectionalLight('#ffedc4', .66); sun.position.set(-6, 9, 7); scene.add(sun);
+// Esja and Hallgrimskirkja at the end of the street
+const far = new THREE.Mesh(new THREE.PlaneGeometry(260, 52), new THREE.MeshBasicMaterial({transparent: true, fog: false, map: tex(320, 64, put => {
+  for (let x = 0; x < 320; x++) { const h = 26 + Math.sin(x * .022) * 7 + Math.sin(x * .09) * 2; put(x, 64 - h | 0, 1, 64, '#6f9cc9'); if (Math.sin(x * .7 + Math.sin(x * .1) * 3) > 0) put(x, 64 - h | 0, 1, 2 + x * 5 % 4, '#e6f1f8'); }
+  for (let i = 0; i < 24; i++) { const h = 8 + 30 * Math.exp(-i * .2); put(178 - i, 64 - h | 0, 1, 64, i % 2 ? '#b9b7b0' : '#a3a4a3'); put(182 + i, 64 - h | 0, 1, 64, i % 2 ? '#b9b7b0' : '#a3a4a3'); }
+  put(177, 18, 7, 46, '#c3c1ba'); for (let i = 0; i < 12; i++) put(177 + (i >> 2), 18 - i, 7 - (i >> 2) * 2, 1, '#c3c1ba'); put(180, 2, 1, 5, '#77797c'); put(179, 3, 3, 1, '#77797c');
+  for (let x = 0; x < 320; x += 9) { const h = 5 + x * 7 % 9; put(x, 64 - h, 9, h, ['#d9695c', '#5b8fc4', '#e9c25a', '#ecebe4', '#6fae8a'][x * 7 % 5]); }
+})}));
+far.position.set(0, 21, -185); scene.add(far);
+
+// Road, kerbs and pavements
+const roadTex = tex(128, 128, put => {
+  put(0, 0, 128, 128, '#596070'); for (let i = 0; i < 260; i++) put(i * 37 % 128, i * 71 % 128, 1 + i % 2, 1, i % 3 ? '#515867' : '#656d7e');
+  for (const x of [42, 84]) put(x, 0, 2, 58, '#f6f6f0'); put(2, 0, 2, 128, '#f6f6f0'); put(124, 0, 2, 128, '#f6f6f0');
+});
+roadTex.wrapS = roadTex.wrapT = THREE.RepeatWrapping; roadTex.repeat.set(1, 30);
+const paveTex = tex(32, 32, put => { put(0, 0, 32, 32, '#c4b69c'); for (let i = 0; i < 32; i += 8) { put(0, i, 32, 1, '#a89a80'); put(i, 0, 1, 32, '#a89a80'); } });
+paveTex.wrapS = paveTex.wrapT = THREE.RepeatWrapping; paveTex.repeat.set(3, 120);
+const flat = (w, map, x, y) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, 240), lam({map})); m.rotation.x = -Math.PI / 2; m.position.set(x, y, -65); scene.add(m); };
+flat(7.4, roadTex, 0, 0); flat(3, paveTex, -5.35, .14); flat(3, paveTex, 5.35, .14);
+for (const s of [-1, 1]) { scene.add(box(.22, .16, 240, '#ffcb21', s * 3.8, .08, -65)); scene.add(box(60, .1, 240, '#76bb4b', s * 36.8, .05, -65)); }
+
+// ---------- Houses ----------
+const HOUSES = [['#e0404f','#bf2f3e','#4b5563',0],['#2b84f0','#1f6cd0','#5d7186',0],['#ffc628','#e3a812','#2f3542',1],['#fbf7ec','#ded8c8','#e8303a',0],['#1c9a7c','#157f66','#d8323c',1],['#5cc4dd','#44aac4','#eef2f4',0],['#c4233c','#a01a30','#e0404a',1],['#ff9a4a','#e57f31','#e8303a',0],['#454a57','#383c48','#ee3f3a',2],['#454a57','#383c48','#ee3f3a',2],['#f58fb0','#dd7598','#5b5f6e',1],['#9b7be0','#8466c8','#f0f0ee',1]];
+const facade = ([wall, shade, , kind]) => tex(96, 72, put => {
+  put(0, 0, 96, 72, wall); if (kind === 1) for (let x = 0; x < 96; x += 3) put(x, 0, 1, 72, shade); else for (let i = 0; i < 120; i++) put(i * 29 % 96, i * 53 % 72, 1, 1, shade);
+  if (kind !== 2) { put(0, 36, 96, 2, '#f2f0ea'); put(0, 0, 3, 72, '#f2f0ea'); put(93, 0, 3, 72, '#f2f0ea'); }
+  const step = kind === 2 ? 15 : 22; for (let y = 9; y < 60; y += 34) for (let x = 9, i = 0; x < 84; x += step, i++) {
+    const w = kind === 2 && i % 2 ? 6 : 10; if (y > 40 && x > 50 && x < 60 + step - 15) { put(x, y, 11, 29, '#f2f0ea'); put(x + 2, y + 2, 7, 27, '#5a3b30'); put(x + 7, y + 15, 1, 2, '#e3c46a'); continue; }
+    put(x - 2, y - 2, w + 4, 18, '#f2f0ea'); put(x, y, w, 14, (x * 7 + y * 3) % 5 < 2 ? '#f0cd88' : '#4d5f6c'); put(x + (w >> 1), y, 1, 14, '#f2f0ea'); put(x, y + 5, w, 1, '#f2f0ea');
+  }
+});
+HOUSES.forEach(h => { h.mat = lam({map: facade(h)}); h.roof = lam(h[2]); });
+const prism = (() => { // a gable roof 1 deep, 1 wide, 1 high, with the ridge along the street
+  const s = new THREE.Shape(); s.moveTo(-.54, 0); s.lineTo(.54, 0); s.lineTo(0, 1); s.lineTo(-.54, 0); const g = new THREE.ExtrudeGeometry(s, {depth: 1, bevelEnabled: false}); g.translate(0, 0, -.5); return g;
+})();
+const chimney = lam('#e6e3da'), white = lam('#f2f0ea'), post = lam('#80868b'), lamp = new THREE.MeshBasicMaterial({color: '#ffe9b0'}), leaf = [lam('#3f9b45'), lam('#66b843')], trunk = lam('#5b4636');
+// Bunting across the street between two houses: one mesh with a colour per corner, so it stays cheap on phones.
+const buntingMat = new THREE.MeshLambertMaterial({vertexColors: true, side: THREE.DoubleSide});
+function bunting() {
+  const pos = [], col = [], y = x => 6.1 - 1.1 * (1 - (x / 7.4) ** 2), cols = ['#e8303a', '#ffd02e', '#2b84f0', '#1fb58a', '#f58fb0', '#ffffff'].map(c => new THREE.Color(c)), tri = (c, ...v) => { pos.push(...v); for (let i = 0; i < 3; i++) col.push(c.r, c.g, c.b); };
+  for (let i = 0; i < 20; i++) { const x = -7.03 + i * .74, a = x - .37, b = x + .37, w = cols[5]; tri(cols[i % 6], x - .26, y(x), 0, x + .26, y(x), 0, x, y(x) - .62, 0); tri(w, a, y(a), .01, b, y(b), .01, b, y(b) + .05, .01); tri(w, a, y(a), .01, b, y(b) + .05, .01, a, y(a) + .05, .01); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals(); return new THREE.Mesh(g, buntingMat);
+}
+const strings = [0, 1, 2].map(i => { const g = bunting(); g.position.z = -20 - i * 62; scene.add(g); return g; });
+const sides = [-1, 1].map(s => ({s, list: []}));
+function house(side) {
+  const g = new THREE.Group(), h = pick(HOUSES), long = h[3] === 2, len = long ? 15 : rnd(7.5, 10), tall = long ? 6 : rnd(5.4, 7.2), deep = 7;
+  const b = new THREE.Mesh(box(1, 1, 1, h.mat).geometry, h.mat); b.scale.set(deep, tall, len); b.position.set(side * (deep / 2), tall / 2, 0); g.add(b);
+  const r = new THREE.Mesh(prism, h.roof); r.scale.set(deep, rnd(1.8, 2.6), len + .4); r.position.set(side * (deep / 2), tall, 0); g.add(r);
+  g.add(box(.7, 1.6, .7, chimney, side * deep / 2, tall + 2, len * .25));
+  // hedge or tree, and a lamp post on the pavement
+  if (Math.random() < .5) g.add(box(.7, 1, len * .7, pick(leaf), side * -.6, .5, 0)); else { g.add(box(.2, 1.4, .2, trunk, side * -.7, .8, len * .3)); g.add(box(1.3, 1.5, 1.3, pick(leaf), side * -.7, 2.1, len * .3)); }
+  g.add(box(.12, 5.2, .12, post, side * -2.6, 2.6, -len / 2)); g.add(box(1.1, .12, .2, post, side * -3, 5.2, -len / 2)); g.add(box(.5, .08, .22, lamp, side * -3.3, 5.1, -len / 2));
+  if (Math.random() < .3) { const b = bicycle(); b.position.set(side * -1.45, .14, -len * .2); b.rotation.set(0, Math.PI / 2, 0); g.add(b); }
+  g.position.x = side * 7.4; g.userData.len = len + rnd(.6, 2.2); g.userData.roof = tall + r.scale.y * .32; return g;
+}
+
+// ---------- Characters: built from boxes, facing away from the camera ----------
+const skin = lam('#f3c19b'), dark = lam('#1c1a22'), silver = new THREE.MeshPhongMaterial({color: '#c3cbd4', specular: '#ffffff', shininess: 60}), silver2 = new THREE.MeshPhongMaterial({color: '#939daa', specular: '#ffffff', shininess: 60}), visorMat = new THREE.MeshPhongMaterial({color: '#121118', specular: '#b8c4d8', shininess: 90});
+function limb(parent, x, y, z, parts) { const g = new THREE.Group(); g.position.set(x, y, z); parts.forEach(p => g.add(p)); parent.add(g); return g; }
+function makeMic() { const g = new THREE.Group(); g.add(box(.09, .34, .09, '#2b2b35', 0, .12, 0)); g.add(box(.38, .4, .38, lam({map: micTex}), 0, .46, 0)); return g; }
+function person(o) {
+  const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
+  const r = {root, body};
+  r.legL = limb(body, -.15, .72, 0, [box(.23, .72, .26, o.legs, 0, -.34, 0), box(.25, .14, .4, o.shoes, 0, -.65, -.06)]);
+  r.legR = limb(body, .15, .72, 0, [box(.23, .72, .26, o.legs, 0, -.34, 0), box(.25, .14, .4, o.shoes, 0, -.65, -.06)]);
+  o.torso(body);
+  r.armL = limb(body, -.44, 1.24, 0, [box(.2, .56, .24, o.sleeve, 0, -.24, 0), box(.16, .16, .18, skin, 0, -.58, 0)]);
+  r.armR = limb(body, .44, 1.24, 0, [box(.2, .56, .24, o.sleeve, 0, -.24, 0), box(.16, .16, .18, skin, 0, -.58, 0)]);
+  r.head = limb(body, 0, 1.36, 0, [box(.42, .44, .42, skin, 0, .24, 0)]); o.face(r.head);
+  r.mic = makeMic(); r.mic.position.set(0, -.62, 0); r.mic.rotation.x = Math.PI; r.armR.add(r.mic);
+  const sh = new THREE.Mesh(new THREE.CircleGeometry(.5, 16), new THREE.MeshBasicMaterial({color: '#000', transparent: true, opacity: .28, depthWrite: false})); sh.rotation.x = -Math.PI / 2; sh.position.y = .03; root.add(sh); r.shadow = sh;
+  return r;
+}
+function brother(i) {
+  const [c1, c2] = [['#8a5a34', '#6b4426'], ['#f7e6b0', '#e0c988']][i], hair = lam(c1), hair2 = lam(c2);
+  return person({legs: dark, shoes: dark, sleeve: silver,
+    torso(b) {
+      b.add(box(.72, .5, .42, silver, 0, 1.08, 0)); b.add(box(.86, .4, .52, silver, 0, .72, 0)); b.add(box(.5, .22, .2, silver2, 0, 1.28, .24)); // hood
+      for (const x of [-.24, .24]) b.add(box(.07, .74, .02, silver2, x, .9, .262)); b.add(box(.3, .1, .3, white, 0, 1.36, 0));
+    },
+    face(h) {
+      h.add(box(.47, .2, .47, hair, 0, .46, .01)); h.add(box(.46, .2, .12, hair2, 0, .32, .19)); h.add(box(.3, .1, .3, hair, .03, .6, -.03));
+      const v = new THREE.Group(); v.add(box(.5, .17, .12, visorMat, 0, 0, -.2)); v.add(box(.05, .08, .4, visorMat, -.235, .02, 0)); v.add(box(.05, .08, .4, visorMat, .235, .02, 0)); v.add(box(.08, .1, .01, white, .12, .01, -.266)); v.position.y = .28; h.add(v); h.userData.visor = v;
+      h.add(box(.12, .03, .02, '#c9745f', 0, .1, -.215)); for (const x of [-.225, .225]) h.add(box(.04, .1, .05, silver2, x, .1, .02));
+    }});
+}
+const stripes = lam({map: tex(8, 32, put => { put(0, 0, 8, 32, '#1f2622'); for (let y = 2; y < 32; y += 4) put(0, y, 8, 2, '#a8965f'); })});
+function newsman() {
+  const jacket = lam('#70503f'), jacket2 = lam('#553b2f'), hair = lam('#2b1c1a'), hair2 = lam('#4a3026');
+  return person({legs: lam('#29344b'), shoes: lam('#ece6da'), sleeve: jacket,
+    torso(b) {
+      // Striped shirt inside, open jacket around it. No two visible faces share a depth, or they would flicker.
+      b.add(box(.54, .72, .28, stripes, 0, .98, 0)); b.add(box(.24, .1, .24, skin, 0, 1.36, 0)); b.add(box(.3, .05, .3, dark, 0, 1.345, 0));
+      b.add(box(.68, .7, .14, jacket, 0, 1.01, .15)); b.add(box(.7, .08, .16, jacket2, 0, .68, .15)); b.add(box(.52, .12, .1, jacket2, 0, 1.38, .19)); b.add(box(.6, .03, .02, jacket2, 0, 1.18, .222));
+      for (const q of [-1, 1]) {
+        b.add(box(.18, .7, .32, jacket, q * .25, 1.01, -.06)); b.add(box(.2, .08, .34, jacket2, q * .25, .68, -.065)); // front halves and hem
+        b.add(box(.035, .6, .03, jacket2, q * .175, 1.02, -.225)); // zip edge
+        const c = box(.11, .2, .05, jacket2, q * .2, 1.29, -.225); c.rotation.z = q * -.35; b.add(c); // collar
+        b.add(box(.1, .025, .02, jacket2, q * .27, .86, -.225)); // pocket
+      }
+    },
+    face(h) {
+      h.add(box(.46, .2, .485, hair, 0, .48, .0175)); h.add(box(.46, .26, .12, hair, 0, .32, .19)); // the fringe sits just in front of the forehead, or the two would flicker
+      for (let i = 0; i < 14; i++) h.add(box(i % 3 ? .14 : .152, .12, i % 3 ? .14 : .152, i % 3 ? hair : hair2, Math.sin(i * 2.4) * .19, .58 + (i % 3) * .035, Math.cos(i * 2.4) * .19));
+      for (const x of [-.1, .1]) { h.add(box(.06, .08, .02, dark, x, .27, -.215)); h.add(box(.09, .025, .02, hair, x, .35, -.215)); } h.add(box(.08, .11, .09, skin, 0, .19, -.24)); r_mouth = box(.14, .035, .02, '#a8513f', 0, .09, -.215); h.add(r_mouth); h.userData.mouth = r_mouth;
+    }});
+}
+let r_mouth;
+// Running pose. "lift" holds the mic high.
+function runPose(r, q, lift, wild = 1) {
+  const s = Math.sin(q); r.legL.rotation.x = s * 1.05; r.legR.rotation.x = -s * 1.05; r.armL.rotation.set(-s * 1.1 * wild, 0, 0);
+  r.armR.rotation.set(lift ? Math.PI * .93 + Math.sin(q * 2) * .08 : s * 1.1 * wild, 0, lift ? -.18 : 0); r.body.position.y = Math.abs(Math.cos(q)) * .09; r.body.rotation.set(-.1, 0, s * .03); r.head.rotation.set(.06, 0, 0);
+}
+let who = 0; try { who = +localStorage.getItem('vaeb-run-brother') === 1 ? 1 : 0; } catch (e) {}
+const bros = [brother(0), brother(1)], ari = newsman(); ari.mic.visible = false; bros.forEach(b => scene.add(b.root)); scene.add(ari.root);
+let board;
+
+// ---------- The news report ----------
+const news = new THREE.Scene(), ncam = new THREE.PerspectiveCamera(40, 1, .1, 100); news.background = new THREE.Color('#9fb0bd');
+news.add(new THREE.HemisphereLight('#e6eef8', '#9a8a7c', .85)); { const l = new THREE.DirectionalLight('#fff0d8', .6); l.position.set(3, 5, -6); news.add(l); }
+{ const hs = [HOUSES[1], HOUSES[2], HOUSES[0], HOUSES[3], HOUSES[4]]; hs.forEach((h, i) => { const b = box(7, 5.6, 1, h.mat, (i - 2) * 7.1, 2.8, 7); news.add(b); news.add(box(7.1, 1.2, 1.2, h.roof, (i - 2) * 7.1, 6.1, 7)); }); const f = new THREE.Mesh(new THREE.PlaneGeometry(60, 30), lam('#8b8a86')); f.rotation.x = -Math.PI / 2; news.add(f); }
+const nAri = newsman(), nBros = [brother(0), brother(1)]; news.add(nAri.root); nBros.forEach(b => { news.add(b.root); b.mic.visible = false; });
+// His arm reaches forward so that the mic stands upright just below his mouth.
+const toMouth = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, -1, 0), new THREE.Vector3(-.3, -.2, -.5).normalize()), upright = toMouth.clone().invert().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(.25, .3, 0)));
+function newsPose() {
+  const talk = Math.sin(t * 13) * Math.sin(t * 3.1);
+  nAri.root.position.set(.55, 0, 0); nAri.body.position.y = calm ? 0 : Math.sin(t * 5) * .012; nAri.armR.quaternion.copy(toMouth); nAri.mic.quaternion.copy(upright); nAri.mic.scale.setScalar(.72); nAri.armL.rotation.set(.35 + (calm ? 0 : Math.sin(t * 2.2) * .22), 0, -.12); nAri.head.rotation.set(0, Math.sin(t * .9) * .1, talk * .03); nAri.head.userData.mouth.scale.y = 1 + Math.max(0, talk) * 2.6;
+  nBros.forEach((b, i) => { b.root.visible = i === who; b.root.position.set(-.85, 0, 1.15); b.root.rotation.y = -.3; b.armL.rotation.set(1.15, 0, .75); b.armR.rotation.set(1.05, 0, -.8); b.head.rotation.set(-.3, .35 + (calm ? 0 : Math.sin(t * .7) * .12), .05); b.head.userData.visor.rotation.z = .32; b.head.userData.visor.position.set(.02, .24, 0); });
+}
+
+// ---------- Obstacles and pickups ----------
+const yellow = lam('#f2c02e'), yellow2 = lam('#cf9d1b'), glass = lam('#33434e'), rubber = lam('#1b1d21'), red = lam('#d8323c'), orange = lam('#e2602c'), teal = lam('#1fb5a5'), steel = lam('#8b9298');
+const busSide = lam({map: tex(176, 44, put => { put(0, 0, 176, 44, '#f2c02e'); put(0, 34, 176, 10, '#d9a51f'); put(4, 7, 168, 15, '#26333d'); for (let x = 4; x < 172; x += 21) put(x, 7, 2, 15, '#f2c02e'); for (const x of [26, 90]) { put(x, 7, 18, 34, '#1c2730'); put(x + 8, 7, 2, 34, '#f2c02e'); } for (let x = 8; x < 170; x += 21) put(x + 3, 9, 3, 8, '#5f7482'); put(0, 27, 176, 2, '#fff3c4'); })});
+const busFront = lam({map: tex(40, 44, put => { put(0, 0, 40, 44, '#f2c02e'); put(3, 8, 34, 19, '#26333d'); put(5, 10, 6, 12, '#5f7482'); put(6, 1, 28, 6, '#14181c'); for (let x = 9; x < 31; x += 3) put(x, 3, 2, 2, '#ffb03a'); put(3, 32, 7, 5, '#fff6d8'); put(30, 32, 7, 5, '#fff6d8'); put(13, 33, 14, 4, '#d9a51f'); put(0, 40, 40, 4, '#3a3f45'); put(18, 8, 1, 19, '#14181c'); })});
+const signTex = lam({map: tex(48, 16, put => { put(0, 0, 48, 16, '#f2c02e'); put(1, 1, 46, 14, '#26292e'); for (let i = 0; i < 4; i++) for (let y = 0; y < 5; y++) { put(6 + i * 10 + y, 3 + y, 3, 1, '#f2c02e'); put(6 + i * 10 + y, 12 - y, 3, 1, '#f2c02e'); } })});
+const zebra = lam({map: tex(32, 8, put => { for (let i = 0; i < 4; i++) put(i * 8, 0, 8, 8, i % 2 ? '#f4f4ef' : '#e2602c'); })});
+const heartGeo = (() => { const s = new THREE.Shape(); s.moveTo(0, -.3); s.lineTo(-.32, .04); s.lineTo(-.32, .2); s.lineTo(-.2, .31); s.lineTo(-.07, .29); s.lineTo(0, .19); s.lineTo(.07, .29); s.lineTo(.2, .31); s.lineTo(.32, .2); s.lineTo(.32, .04); s.lineTo(0, -.3); const g = new THREE.ExtrudeGeometry(s, {depth: .14, bevelEnabled: false}); g.translate(0, 0, -.07); return g; })();
+const heartMat = new THREE.MeshLambertMaterial({color: '#f0304f', emissive: '#8a0f28'}), goldMat = new THREE.MeshLambertMaterial({color: '#ffcf3a', emissive: '#8a5f08'});
+const wheelGeo = new THREE.TorusGeometry(.33, .04, 6, 14), bikeCols = ['#c8323c', '#2f6fcb', '#2f8f5b', '#e9e6dc', '#e08a2c'].map(lam);
+function bar(g, mat, x1, y1, x2, y2, w = .05) { const m = box(w, Math.hypot(x2 - x1, y2 - y1), w, mat, (x1 + x2) / 2, (y1 + y2) / 2, 0); m.rotation.z = Math.atan2(x1 - x2, y2 - y1); g.add(m); }
+function bicycle() { // seen from the side, front wheel to the right
+  const g = new THREE.Group(), c = pick(bikeCols); for (const x of [-.55, .55]) { const w = new THREE.Mesh(wheelGeo, rubber); w.position.set(x, .37, 0); g.add(w); g.add(box(.08, .08, .1, steel, x, .37, 0)); }
+  bar(g, c, -.55, .37, -.05, .35); bar(g, c, -.55, .37, -.2, .8); bar(g, c, -.05, .35, -.24, .92); bar(g, c, -.05, .35, .4, .82); bar(g, c, -.2, .8, .4, .84); bar(g, c, .55, .37, .36, 1.02);
+  g.add(box(.3, .07, .14, rubber, -.26, .96, 0)); g.add(box(.08, .06, .5, rubber, .36, 1.04, 0)); g.add(box(.14, .14, .08, steel, -.05, .35, 0)); return g;
+}
+const hoppTeal = lam('#14b8a6'), hoppDark = lam('#0d7f74');
+function hopp() { // points forward, away from the camera
+  const g = new THREE.Group(); g.add(box(.3, .09, 1.02, hoppTeal, 0, .2, .05)); g.add(box(.24, .02, .8, rubber, 0, .255, .08)); g.add(box(.11, .3, .3, rubber, 0, .15, -.6)); g.add(box(.11, .28, .28, rubber, 0, .14, .62)); g.add(box(.18, .05, .34, hoppDark, 0, .32, -.6));
+  const s = box(.1, 1.02, .1, hoppTeal, 0, .76, -.5); s.rotation.x = .12; g.add(s); g.add(box(.62, .07, .07, rubber, 0, 1.27, -.43)); g.add(box(.14, .1, .1, lamp, 0, 1.12, -.53)); g.add(box(.12, .05, .02, red, 0, .22, .57)); return g;
+}
+const carCols = ['#b9343c', '#e7e8e6', '#2c4f7c', '#5d646b', '#25282d', '#4c7a68'], cars = {};
+const taxiTex = lam({map: tex(26, 10, put => { put(0, 0, 26, 10, '#ffd23f'); ['###..#..#.#.###', '.#..#.#.#.#..#.', '.#..###..#...#.', '.#..#.#.#.#..#.', '.#..#.#.#.#.###'].forEach((r, y) => [...r].forEach((c, x) => c === '#' && put(x + 5, y + 3, 1, 1, '#1b1b1f'))); })});
+function carSkin(c) {
+  if (cars[c]) return cars[c]; const win = '#26333d', shine = '#5f7482';
+  return cars[c] = {paint: lam(c),
+    front: lam({map: tex(36, 14, put => { put(0, 0, 36, 14, c); put(2, 3, 7, 4, '#fff6d8'); put(27, 3, 7, 4, '#fff6d8'); put(11, 3, 14, 5, '#1b1e22'); put(0, 10, 36, 4, '#2b2f34'); put(13, 9, 10, 3, '#f1f1ec'); })}),
+    glass: lam({map: tex(32, 12, put => { put(0, 0, 32, 12, c); put(2, 2, 28, 9, win); put(5, 3, 4, 7, shine); })}),
+    side: lam({map: tex(44, 12, put => { put(0, 0, 44, 12, c); put(3, 2, 17, 9, win); put(23, 2, 18, 9, win); put(5, 3, 3, 7, shine); put(25, 3, 3, 7, shine); })})};
+}
+function car(taxi) { // its nose faces the runner
+  const g = new THREE.Group(), k = carSkin(taxi ? pick(['#e7e8e6', '#25282d']) : pick(carCols));
+  g.add(box(1.8, .62, CAR_L, [k.paint, k.paint, k.paint, k.paint, k.front, k.paint], 0, .61, -CAR_L / 2)); g.add(box(1.56, .5, 2.7, [k.side, k.side, k.paint, k.paint, k.glass, k.glass], 0, 1.17, -2.45));
+  for (const z of [-.85, -3.4]) for (const x of [-.8, .8]) g.add(box(.26, .62, .62, rubber, x, .31, z));
+  if (taxi) { g.add(box(.72, .27, .24, [yellow, yellow, yellow, yellow, taxiTex, taxiTex], 0, 1.55, -1.9)); for (const x of [-.905, .905]) g.add(box(.02, .12, 2.4, yellow, x, .66, -2.1)); } return g;
+}
+const puffer = ['#e2602c', '#e8b92e', '#d13a7c', '#3aa0d8', '#7fb241'].map(lam), khaki = lam('#8f8467'), boot = lam('#6b4a32'), pack = lam('#2f5b4d');
+function tourist() {
+  const coat = pick(puffer), hat = pick(puffer), selfie = Math.random() < .5;
+  const r = person({legs: khaki, shoes: boot, sleeve: coat,
+    torso(b) { b.add(box(.78, .74, .5, coat, 0, 1, 0)); for (const y of [.82, 1, 1.18]) b.add(box(.8, .03, .52, hoppDark === coat ? dark : khaki, 0, y, 0)); b.add(box(.6, .84, .34, pack, 0, 1.12, .41)); b.add(box(.66, .2, .24, puffer[3], 0, 1.65, .4)); b.add(box(.4, .26, .1, khaki, 0, .94, .62)); },
+    face(h) { h.add(box(.47, .16, .47, hat, 0, .43, 0)); h.add(box(.4, .12, .4, hat, 0, .56, 0)); h.add(box(.16, .14, .16, white, 0, .68, 0)); for (const x of [-.1, .1]) h.add(box(.07, .08, .02, dark, x, .25, -.215)); h.add(box(.16, .05, .02, '#a8513f', 0, .1, -.215)); }});
+  r.armR.remove(r.mic); // a phone on a stick, or a camera held up to the face
+  if (selfie) { r.armR.add(box(.05, .8, .05, dark, 0, -.95, 0)); r.armR.add(box(.3, .18, .04, dark, 0, -1.36, 0)); r.armR.rotation.set(2.3, 0, .15); r.armL.rotation.set(2.7, 0, -.35); r.root.rotation.y = Math.PI + rnd(-.3, .3); }
+  else { r.armR.rotation.set(1.75, 0, -.45); r.armL.rotation.set(1.75, 0, .45); r.body.add(box(.34, .2, .16, dark, 0, 1.52, -.5)); r.body.add(box(.13, .13, .1, steel, 0, 1.52, -.62)); r.root.rotation.y = pick([rnd(-.4, .4), Math.PI + rnd(-.5, .5)]); }
+  const g = new THREE.Group(); r.root.position.z = -.3; g.add(r.root); return g;
+}
+const peelMat = new THREE.MeshLambertMaterial({color: '#ffd92e', emissive: '#7a5600'});
+function bananaMesh() { const g = new THREE.Group(); for (let i = -2; i < 3; i++) { const a = i * .42, m = box(i % 2 ? .23 : .26, .27, i % 2 ? .23 : .26, peelMat, Math.cos(a) * .5 - .42, Math.sin(a) * .5, 0); m.rotation.z = a; g.add(m); } g.add(box(.1, .14, .1, trunk, -.12, .5, 0)); g.add(box(.12, .08, .12, dark, -.1, -.47, 0)); return g; }
+function peelMesh() { const g = new THREE.Group(); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + .4, m = box(.16, .05, .42, peelMat, Math.sin(a) * .2, .07, Math.cos(a) * .2); m.rotation.y = a; g.add(m); } g.add(box(.12, .16, .12, peelMat, 0, .13, 0)); return g; }
+// VÆB's friend from their stage show: black shaggy fur, a dark leathery face, and a trumpet.
+function gorilla() {
+  const glow = (color, emissive) => new THREE.MeshLambertMaterial({color, emissive}), fur = glow('#24222c', '#08080c'), tuft = glow('#383544', '#0b0b10'), hide = glow('#565260', '#0c0b10'), brass = glow('#f2b632', '#6b4300'), g = new THREE.Group(), r = {root: g};
+  g.add(box(1.2, 1.3, .84, fur, 0, 1.3, 0)); g.add(box(.66, .9, .1, hide, 0, 1.3, -.41)); for (const x of [-.36, .36]) { g.add(box(.44, .8, .5, fur, x, .4, 0)); g.add(box(.46, .16, .7, hide, x, .07, -.12)); }
+  const h = r.head = new THREE.Group(); h.position.set(0, 2, -.08); g.add(h); h.add(box(.7, .7, .62, fur, 0, .26, 0)); h.add(box(.5, .46, .1, hide, 0, .17, -.31)); h.add(box(.4, .24, .14, hide, 0, .03, -.38)); h.add(box(.56, .1, .15, fur, 0, .42, -.33));
+  for (const x of [-.12, .12]) { h.add(box(.13, .1, .03, white, x, .29, -.365)); h.add(box(.06, .08, .03, dark, x, .285, -.385)); h.add(box(.07, .05, .03, dark, x * .5, .1, -.45)); }
+  for (let i = 0; i < 26; i++) { const a = i * 2.4, top = i < 12, m = box(.17, .24, .17, i % 3 ? fur : tuft, Math.sin(a) * (top ? .27 : .56), top ? .62 + i % 3 * .04 : -.02 - i % 5 * .21, Math.cos(a) * (top ? .22 : .3) + (top ? .02 : .16)); m.rotation.set(i * .7, i, i * 1.1); h.add(m); } // shaggy fur on the crown, shoulders and back
+  for (const q of [-1, 1]) { const a = limb(g, q * .72, 1.76, 0, [box(.36, 1.2, .42, fur, 0, -.5, 0), box(.32, .24, .38, hide, 0, -1.2, 0)]); for (let i = 0; i < 5; i++) { const m = box(.2, .22, .2, i % 2 ? tuft : fur, q * .12, -.1 - i * .22, .12); m.rotation.set(i, i * 2, .5); a.add(m); } r[q < 0 ? 'armL' : 'armR'] = a; }
+  const T = r.horn = new THREE.Group(); T.position.set(0, 2.0, -.55); g.add(T); T.add(box(.09, .09, 1.1, brass, 0, 0, -.5)); T.add(box(.07, .07, .62, brass, 0, -.2, -.5)); for (const z of [-.2, -.8]) T.add(box(.07, .22, .07, brass, 0, -.1, z)); for (const z of [-.38, -.5, -.62]) T.add(box(.08, .24, .08, steel, 0, .1, z));
+  [[.2, -1.06], [.34, -1.18], [.5, -1.28]].forEach(([w, z]) => T.add(box(w, w, .13, brass, 0, 0, z))); T.add(box(.36, .36, .02, dark, 0, 0, -1.352));
+  g.scale.setScalar(2.1); return r;
+}
+const suit = new THREE.MeshLambertMaterial({color: '#f1f2f4', emissive: '#26282c'}), visorGold = new THREE.MeshPhongMaterial({color: '#ffc21f', emissive: '#6b4300', specular: '#ffffff', shininess: 80}), blue = lam('#2b62d9'), silverBright = new THREE.MeshPhongMaterial({color: '#e8edf4', emissive: '#4a4f58', specular: '#ffffff', shininess: 90});
+function spaceman() {
+  const r = person({legs: suit, shoes: blue, sleeve: suit,
+    torso(b) { b.add(box(.78, .74, .5, suit, 0, 1, 0)); b.add(box(.82, .07, .54, steel, 0, .7, 0)); b.add(box(.6, .72, .3, suit, 0, 1.1, .4)); b.add(box(.34, .1, .06, steel, 0, 1.12, -.26)); for (const [x, m] of [[-.2, red], [.2, blue]]) { b.add(box(.13, .13, .06, m, x, .92, -.265)); b.add(box(.13, .1, .05, m === red ? blue : red, x, 1.24, -.262)); } },
+    face(h) { h.add(box(.66, .62, .62, suit, 0, .27, .04)); h.add(box(.52, .4, .08, visorGold, 0, .28, -.3)); h.add(box(.72, .12, .66, steel, 0, -.03, .04)); h.add(box(.1, .1, .02, white, .13, .37, -.35)); for (const x of [-.35, .35]) h.add(box(.06, .22, .22, steel, x, .27, .02)); }});
+  r.armL.children[1].material = r.armR.children[1].material = steel; r.armR.remove(r.mic); r.root.remove(r.shadow); r.root.scale.setScalar(2.8); return r;
+}
+const goldTiara = () => { const g = new THREE.Group(); g.add(box(.5, .07, .46, silverBright, 0, 0, 0)); [[-.19, .13], [-.1, .19], [0, .27], [.1, .19], [.19, .13]].forEach(([x, h]) => g.add(box(.06, h, .05, silverBright, x, .03 + h / 2, -.215))); g.add(box(.07, .07, .04, heartMat, 0, .16, -.25)); return g; };
+function princess() {
+  const glow = (color, emissive) => new THREE.MeshLambertMaterial({color, emissive}), pink = glow('#ff7fa0', '#3a0c18'), hot = glow('#ff2f8e', '#4a0626'), peach = glow('#ffa95e', '#43200a'), pale = glow('#ffd09a', '#3d260f'), blond = glow('#fbeaba', '#3a3016');
+  const r = person({legs: pink, shoes: silverBright, sleeve: pink,
+    torso(b) {
+      b.add(box(.6, .56, .38, pink, 0, 1.08, 0)); b.add(box(.64, .07, .42, silverBright, 0, .82, 0)); [[.86, .2, hot, .7], [1.14, .2, hot, .53], [1.4, .2, peach, .35], [1.66, .22, pale, .16]].forEach(([w, h, m, y]) => b.add(box(w, h, w * .8, m, 0, y, 0))); // tiered skirt
+      for (let i = 0; i < 6; i++) { const q = box(.2, .17, .16, hot, -.36 + i * .13, 1.36 - i * .07, -.2); q.rotation.set(i, i * 2, i * .8); b.add(q); } // ruffle
+      b.add(box(.6, .66, .16, blond, 0, 1.12, .24));
+    },
+    face(h) { h.add(box(.52, .22, .5, blond, 0, .46, .02)); h.add(box(.52, .5, .16, blond, 0, .2, .2)); for (const x of [-.25, .25]) h.add(box(.1, .62, .36, blond, x, .12, .02)); const c = goldTiara(); c.position.set(0, .6, 0); h.add(c); for (const x of [-.1, .1]) h.add(box(.07, .08, .02, dark, x, .25, -.215)); h.add(box(.14, .05, .02, '#d8324f', 0, .1, -.215)); }});
+  r.armR.remove(r.mic); r.root.remove(r.shadow); r.root.scale.setScalar(2.7); return r;
+}
+function jetpack(flames) {
+  const g = new THREE.Group(); for (const x of [-.17, .17]) { g.add(box(.25, .56, .25, silverBright, x, 0, 0)); g.add(box(.17, .15, .17, red, x, .35, 0)); g.add(box(.19, .1, .19, dark, x, -.32, 0)); } g.add(box(.2, .2, .12, blue, 0, .05, 0));
+  if (flames) { g.userData.fire = new THREE.Group(); for (const x of [-.17, .17]) { g.userData.fire.add(box(.17, .4, .17, new THREE.MeshBasicMaterial({color: '#ff8a1f'}), x, -.55, 0)); g.userData.fire.add(box(.1, .62, .1, new THREE.MeshBasicMaterial({color: '#fff0a0'}), x, -.62, 0)); } g.add(g.userData.fire); } return g;
+}
+// Friends from the stage show. Each waits on a roof beside the power-up they throw to you.
+const FRIENDS = {
+  banana: Object.assign(gorilla(), {say: 'Catch, my friend!', hand: 5, call: () => sfx.kong(), move(k, arm, sway) { // trumpet at the lips, one hand lets go for the throw
+    this.root.position.y += Math.abs(sway) * .22; this.horn.rotation.x = .16 + sway * .1; this.head.rotation.set(.06 + sway * .06, 0, 0); this.armL.rotation.set(1.62 + sway * .08, 0, .5); this.armR.rotation.set(arm ? 3.1 - k.f * 4 : 1.62 + sway * .08, 0, arm ? 0 : -.5); }}),
+  rocket: Object.assign(spaceman(), {say: 'Ready for take-off!', hand: 4.5, call: () => sfx.space(), move(k, arm, sway) { // slow moon hops and a wave
+    this.root.position.y += Math.pow(Math.abs(Math.sin(t * 2.6)), .7) * 1.1; this.legL.rotation.x = .35 + sway * .2; this.legR.rotation.x = -.2 - sway * .2; this.armL.rotation.set(2.7, 0, -.35 + Math.sin(t * 5) * .4); this.armR.rotation.set(arm ? 3.1 - k.f * 4 : .8, 0, arm ? 0 : .3); }}),
+  crown: Object.assign(princess(), {say: 'Take my tiara!', hand: 4.4, call: () => sfx.sparkle(), move(k, arm, sway) { // twirling, arms out
+    this.root.position.y += Math.abs(sway) * .12; if (!arm) this.root.rotation.y += Math.sin(t * 2.2) * .7; this.head.rotation.set(0, sway * .12, sway * .06); this.armL.rotation.set(1.3 + sway * .3, 0, -.5); this.armR.rotation.set(arm ? 3.1 - k.f * 4 : 1.3 - sway * .3, 0, arm ? 0 : .5); }})
+};
+const peel = peelMesh(), jet = jetpack(true), tiara = goldTiara(); scene.add(peel); for (const k in FRIENDS) scene.add(FRIENDS[k].root);
+jet.position.set(0, 1.02, .42); tiara.position.set(0, .68, 0); tiara.scale.setScalar(1.12);
+// ---------- Fans ----------
+// Each fan is only three meshes (body and two arms) with a colour per corner, so whole crowds stay cheap on phones.
+const blockMat = new THREE.MeshLambertMaterial({vertexColors: true});
+function blocks(parts) { // parts: [w, h, d, colour, x, y, z]
+  const pos = [], nor = [], col = [], idx = []; for (const [w, h, d, c, x = 0, y = 0, z = 0] of parts) { const b = new THREE.BoxGeometry(w, h, d), P = b.attributes.position, n = pos.length / 3, k = new THREE.Color(c); for (let i = 0; i < P.count; i++) { pos.push(P.getX(i) + x, P.getY(i) + y, P.getZ(i) + z); col.push(k.r, k.g, k.b); } nor.push(...b.attributes.normal.array); for (const i of b.index.array) idx.push(i + n); b.dispose(); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); return g;
+}
+const LOOKS = [['#ff4f8b','#2b3a67','#6b4426'],['#ffd02e','#3a3f4d','#f3dfa2'],['#1fb5a5','#29344b','#2b1c1a'],['#c9d1da','#1c1a22','#f3dfa2',1],['#8a5be0','#3a3f4d','#b5652b'],['#ff7a2f','#2b3a67','#2b1c1a'],['#c9d1da','#1c1a22','#8a5a34',1],['#2b84f0','#4a3f38','#f3dfa2'],['#f4f4f0','#c4233c','#6b4426'],['#66b843','#29344b','#1c1a22']].map(([top, legs, hair, visor], i) => {
+  const skin = ['#f3c19b', '#e0a57c', '#f7d0b0', '#a8714c'][i % 4], long = i % 2 === 0; // faces +z
+  return {body: blocks([[.2, .7, .24, legs, -.14, .35], [.2, .7, .24, legs, .14, .35], [.23, .13, .36, '#f4f1ea', -.14, .065, .06], [.23, .13, .36, '#f4f1ea', .14, .065, .06], [.62, .64, .34, top, 0, 1, 0], [.24, .2, .02, '#e8303a', 0, 1.06, .175], [.4, .42, .4, skin, 0, 1.55, 0], [.46, .18, .46, hair, 0, 1.76, -.01], [.46, long ? .56 : .26, .14, hair, 0, long ? 1.52 : 1.66, -.17],
+    ...(visor ? [[.46, .13, .1, '#121118', 0, 1.6, .18]] : [[.06, .08, .02, '#1c1a22', -.1, 1.59, .205], [.06, .08, .02, '#1c1a22', .1, 1.59, .205]]), [.17, .08, .02, '#8f2f35', 0, 1.44, .205]]),
+    arm: blocks([[.17, .52, .2, top, 0, -.2, 0], [.15, .17, .17, skin, 0, -.53, 0]])};
+});
+const signs = [['VÆB!', '#ff2f8e'], ['RÓA!', '#2b62d9'], ['ÁFRAM!', '#14967f'], ['MATTI', '#7a3fd0'], ['HÁLFDÁN', '#e2502c'], ['♥ VÆB', '#d8203f']].map(([w, c]) => lam({map: tex(128, 72, (put, g) => { put(0, 0, 128, 72, c); put(5, 5, 118, 62, '#fffdf4'); g.fillStyle = c; g.font = `900 ${w.length > 5 ? 25 : 38}px Arial, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(w, 64, 38); })}));
+const signBack = lam('#e9dfc8');
+function fan(o = {}) {
+  const L = pick(LOOKS), g = new THREE.Group(), f = {g, q: Math.random() * 6, hop: rnd(.8, 1.2), sign: o.sign}; g.add(new THREE.Mesh(L.body, blockMat));
+  f.armL = new THREE.Mesh(L.arm, blockMat); f.armR = new THREE.Mesh(L.arm, blockMat); f.armL.position.set(-.4, 1.26, 0); f.armR.position.set(.4, 1.26, 0); g.add(f.armL, f.armR);
+  if (o.sign) { const m = pick(signs); g.add(box(1.25, .72, .05, [signBack, signBack, signBack, signBack, m, signBack], 0, 2.42, .16)); }
+  if (o.phone) f.armR.add(box(.16, .28, .05, dark, 0, -.7, .06)); return f;
+}
+function cheer(f, near = 0) { // near: which arm reaches out for a high five, -1 or 1
+  const s = Math.sin(t * 9 * f.hop + f.q); f.g.position.y = f.y + Math.abs(s) * .32;
+  if (f.sign) { f.armL.rotation.set(-2.85, 0, .12); f.armR.rotation.set(-2.85, 0, -.12); } else { f.armL.rotation.set(near < 0 ? -1.5 : -2.7 + s * .3, 0, near < 0 ? -.5 : -.3); f.armR.rotation.set(near > 0 ? -1.5 : -2.7 - s * .3, 0, near > 0 ? .5 : .3); }
+}
+let crowds = [], crowdIn = 40;
+function addCrowd() {
+  const side = pick([-1, 1]), g = new THREE.Group(), n = 5 + Math.random() * 4 | 0, C = {g, side, z: -150, n, fans: []};
+  for (let i = 0; i < n; i++) { const front = i % 2 === 0, f = fan({sign: !front && Math.random() < .75, phone: front && Math.random() < .3}); f.y = .14; f.front = front; f.g.position.set(side * (front ? rnd(4.15, 4.35) : rnd(5.2, 5.7)), .14, -i * .75 + n * .37); f.g.rotation.y = -side * rnd(.35, .8); C.fans.push(f); g.add(f.g); }
+  g.position.z = C.z; scene.add(g); crowds.push(C);
+}
+// The selfie mob that holds Ari up.
+const mob = [0, 1, 2, 3, 4].map(i => { const f = fan({phone: i < 4, sign: i === 4}); f.y = 0; f.g.visible = false; scene.add(f.g); return f; });
+let mobT = 0, mobIn = 0, fiveT = 0, fiveSide = 1;
+function moveFans(step, dt) {
+  if (mode === 'play' && (crowdIn -= step) < 0) { addCrowd(); crowdIn = rnd(48, 85); }
+  fiveT = Math.max(0, fiveT - dt); mobT = Math.max(0, mobT - dt);
+  for (const C of crowds) {
+    C.z += step; C.g.position.z = C.z; C.g.visible = C.z > -125; if (C.z > -70) for (const f of C.fans) cheer(f, f.front && C.z > -14 ? C.side : 0);
+    if (mode === 'play' && !C.done && C.z > -1) { C.done = 1; if (p.lane === 1 + C.side && fly <= 0 && p.y < 1.6) { fiveT = .5; fiveSide = C.side; give(TUNE.highFive); sfx.cheer(); pop('High five! +' + TUNE.highFive * (live > 0 ? 2 : 1), 1); burst(C.side * 3.7, 1.5, -.5, ['#f0304f', '#ff7fa0', '#ffffff', '#ffd02e'], 16, 3.5); } }
+  }
+  crowds = crowds.filter(C => { if (C.z < 14) return true; scene.remove(C.g); return false; });
+  if (mode === 'play' && mobIn > 0 && (mobIn -= dt) <= 0) { mobT = 3; chase = 0; sfx.cheer(); pop('“Ari! Selfie?”', 1.4); }
+}
+function clearFans() { crowds.forEach(C => scene.remove(C.g)); crowds = []; crowdIn = 25; mobT = mobIn = fiveT = 0; mob.forEach(f => { f.g.visible = false; }); }
+// All hearts go through here, so that the fans know when to get ready.
+function give(n) {
+  likes += live > 0 ? n * 2 : n;
+  if (likes >= squadAt) { squad++; squadStep += TUNE.fansMore; squadAt += squadStep; pop('Your fans are ready to help!', 1.3); sfx.sparkle(); }
+}
+const extra = [];
+let toss = null, line = []; // the friend who is out now, and who comes next
+function hideFriends() { toss = null; peel.visible = false; for (const k in FRIENDS) FRIENDS[k].root.visible = false; }
+const nextFriend = () => { if (!line.length) line = Object.keys(FRIENDS).sort(() => Math.random() - .5); return line.pop(); };
+function callFriend(o) {
+  const S = pick(sides), h = S.list.reduce((a, b) => Math.abs(b.position.z - o.z + 7) < Math.abs(a.position.z - o.z + 7) ? b : a);
+  toss = {o, who: FRIENDS[o.type], side: S.s, x: S.s * 8.9, y: h.userData.roof, z: h.position.z, f: 0}; o.air = true; o.m.visible = false; toss.who.root.visible = true;
+}
+function moveFriend(step, dt) {
+  if (peel.visible && (peel.position.z += step) > 8) peel.visible = false;
+  if (!toss) return; const k = toss, o = k.o, F = k.who, g = F.root; k.z += step; g.position.set(k.x, k.y, k.z); g.rotation.set(0, Math.PI + k.side * .55, 0);
+  if (k.z > 9) { toss = null; g.visible = false; return; }
+  if (o.z > -78 && !k.played) { k.played = 1; F.call(); }
+  if (o.z > -50 && k.f < 1) { if (!k.f) pop(F.say, 1.1); k.f = Math.min(1, k.f + dt / .85); o.m.visible = true; const q = k.f; o.m.position.set(k.x + (o.x - k.x) * q, k.y + F.hand + (o.y - k.y - F.hand) * q + Math.sin(q * Math.PI) * 2.6, k.z + (o.z - k.z) * q); o.m.rotation.z += dt * 13; if (q === 1) { o.air = false; o.m.rotation.z = 0; o.m.position.x = o.x; burst(o.x, .3, o.z, ['#ffd92e', '#fff'], 10); } }
+  const sway = Math.sin(t * 6.7); g.rotation.z = sway * .05; F.move(k, k.f > 0 && k.f < .55, sway);
+  if (k.played && !calm && (k.note = (k.note || 0) - dt) <= 0) { k.note = .22; burst(k.x - k.side * 1.6, k.y + 4.6, k.z + 2.4, ['#ffd02e', '#f58fb0', '#2b84f0', '#ffffff'], 2, 2.6); }
+}
+const SOLID = {bus: [BUS_L, BUS_H], car: [CAR_L, CAR_H]};
+// How high you stand on a bus or car, depending on how far along it you are.
+const roofAt = o => o.type === 'car' && o.z < 1.1 ? .92 : SOLID[o.type][1];
+const build = {
+  bus(o) { const g = new THREE.Group(), b = new THREE.Mesh(box(2, BUS_H - .35, BUS_L, busSide).geometry, [busSide, busSide, yellow, yellow, busFront, busFront]); b.position.set(0, (BUS_H - .35) / 2 + .35, -BUS_L / 2); g.add(b); g.add(box(1.4, .12, 3, yellow2, 0, BUS_H, -7)); for (const z of [-2.2, -8.6]) for (const x of [-.86, .86]) g.add(box(.3, .8, .8, rubber, x, .4, z));
+    if (o.ramp) { const a = Math.atan2(BUS_H, RAMP), l = Math.hypot(BUS_H, RAMP), r = box(1.9, .12, l, steel, 0, BUS_H / 2 - .02, RAMP / 2); r.rotation.x = a; g.add(r); for (const x of [-.9, .9]) { const e = box(.12, .2, l, orange, x, BUS_H / 2 + .05, RAMP / 2); e.rotation.x = a; g.add(e); } } return g; },
+  low() { const g = new THREE.Group(); g.add(box(2, .34, .12, zebra, 0, .74, -.2)); g.add(box(2, .22, .1, zebra, 0, .34, -.2)); for (const x of [-.8, .8]) { g.add(box(.12, .9, .17, steel, x, .44, -.2)); g.add(box(.2, .1, .8, rubber, x, .05, -.2)); } g.add(box(.16, .16, .16, lamp, -.8, .98, -.2)); return g; },
+  bike() { const g = new THREE.Group(), a = bicycle(), b = bicycle(); a.position.set(.06, 0, -.05); b.position.set(-.1, 0, -.42); b.rotation.y = Math.PI; g.add(a, b); g.add(box(1.9, .06, .06, steel, 0, .5, -.235)); for (const x of [-.92, .92]) g.add(box(.07, .52, .07, steel, x, .26, -.235)); return g; },
+  tourist() { return tourist(); },
+  car(o) { return car(o.taxi); },
+  fan(o) { const f = o.fan = fan({phone: true}); f.y = 0; f.g.position.z = -.2; const g = new THREE.Group(), h = new THREE.Mesh(heartGeo, heartMat); h.position.set(0, 2.45, -.2); h.scale.setScalar(1.5); g.add(f.g, h); f.heart = h; return g; },
+  rocket() { const g = new THREE.Group(), j = jetpack(false); j.position.y = .25; g.add(j); g.scale.setScalar(1.5); return g; },
+  crown() { const g = goldTiara(); g.scale.setScalar(2); return g; },
+  banana() { const g = bananaMesh(); g.scale.setScalar(1.25); return g; },
+  hopp() { const g = new THREE.Group(), h = hopp(); h.rotation.set(0, .5, 0); g.add(h); g.scale.setScalar(1.15); return g; },
+  high() { const g = new THREE.Group(); g.add(box(2.1, .95, .16, [signTex, signTex, steel, steel, signTex, signTex], 0, 1.72, -.2)); for (const x of [-1.02, 1.02]) { g.add(box(.12, 2.3, .12, steel, x, 1.16, -.2)); g.add(box(.3, .12, .6, rubber, x, .06, -.2)); } return g; },
+  heart() { return new THREE.Mesh(heartGeo, heartMat); },
+  mic() { const g = makeMic(); g.scale.setScalar(1.7); return g; }
+};
+for (const S of sides) for (let z = BACK; z > FAR;) { const g = house(S.s); z -= g.userData.len / 2; g.position.z = z; z -= g.userData.len / 2; scene.add(g); S.list.push(g); }
+let things = [], bits = [], nextZ = 0, safe = 1, micIn = 0, hoppIn = 0, friendIn = 0;
+function put(type, lane, z, o = {}) { const m = build[type](o); m.position.set((lane - 1) * LANE, o.y || 0, z); scene.add(m); const it = {type, lane, x: (lane - 1) * LANE, z, y: o.y || 0, m, len: SOLID[type] ? SOLID[type][0] : .4, h: SOLID[type] && SOLID[type][1], cool: 0, ...o}; things.push(it); return it; }
+function hearts(lane, z, n, y, arc = 0) { for (let i = 0; i < n; i++) put('heart', lane, z - i * 1.7, {y: y + (arc ? Math.sin(i / (n - 1) * Math.PI) * arc : 0)}); }
+// One lane is always passable, and it only moves by one step between rows.
+function spawnRow(z, v) {
+  const hard = clamp(dist / 1500, 0, 1); safe = clamp(safe + pick([-1, 0, 0, 1]), 0, 2); let ramped = false;
+  for (let l = 0; l < 3; l++) {
+    const q = Math.random();
+    if (l === safe) {
+      if (q < .3 + hard * .2) { const k = pick(['low', 'high', 'bike']); put(k, l, z - 4); if (k === 'high') hearts(l, z - 1, 4, .5); else hearts(l, z - .8, 5, .8, 1.5); }
+      else if (hoppIn <= 0) { put('hopp', l, z - 4, {y: .15}); hoppIn = rnd(26, 38); }
+      else if (friendIn <= 0 && !toss) { callFriend(put(nextFriend(), l, z - 4, {y: .75})); friendIn = rnd(15, 22); }
+      else if (micIn <= 0) { put('mic', l, z - 4, {y: .5}); micIn = rnd(22, 34); }
+      else if (q < .42 && !things.some(o => o.type === 'fan' && o.z < -60)) put('fan', l, z - 5);
+      else if (q < .85) hearts(l, z, 6, .8);
+    } else if (q < .24 + hard * .1) { // one or two cars or cabs, sometimes with hearts over the roof
+      const two = Math.random() < .45; put('car', l, z, {taxi: Math.random() < .4}); if (two) put('car', l, z - CAR_L - 2, {taxi: Math.random() < .4}); else if (Math.random() < .5) hearts(l, z + 2, 5, .9, 1.6);
+    } else if (q < .5 + hard * .2) {
+      const ramp = !ramped && Math.random() < .38; ramped = ramped || ramp; put('bus', l, ramp ? z - RAMP : z, {ramp}); if (ramp) hearts(l, z - RAMP - 1, 6, BUS_H + .8);
+    } else if (q < .8 + hard * .12) put(pick(['tourist', 'tourist', 'low', 'high', 'bike', 'fan']), l, z - rnd(1, 7));
+    else if (q > .9) hearts(l, z, 4, .8);
+  }
+  return BUS_L + RAMP + v * .5;
+}
+
+// ---------- State ----------
+board = hopp(); scene.add(board);
+let mode = 'title', t = 0, modeT = 0, dist = 0, likes = 0, live = 0, ride = 0, banana = 0, fly = 0, squad = 0, squadStep = 0, squadAt = 0, flyMore = 0, magnet = 0, slip = 0, chase = 0, best = 0, shake = 0, paused = false, cause = '', slow = 0, ariZ = 3, stumbles = 0, record = false;
+const p = {lane: 1, from: 1, x: 0, y: 0, vy: 0, ground: true, slide: 0, buffer: 0, safe: 0, floor: 0};
+try { best = +localStorage.getItem('vaeb-run-best') || 0; } catch (e) {}
+const speed = () => Math.min(TUNE.speedMax, TUNE.speed + t * TUNE.speedUp) * (slow > 0 ? .72 : 1) * (1 + (TUNE.rideSpeed - 1) * clamp(ride * 1.5, 0, 1));
+function clear() { things.forEach(o => scene.remove(o.m)); bits.forEach(b => scene.remove(b.m)); things = []; bits = []; }
+function reset() {
+  clear(); t = modeT = dist = likes = live = ride = banana = fly = magnet = slip = shake = slow = stumbles = 0; Object.assign(p, {lane: 1, from: 1, x: 0, y: 0, vy: 0, ground: true, slide: 0, buffer: 0, safe: 0, floor: 0});
+  chase = 4; nextZ = -38; safe = 1; micIn = 14; hoppIn = 7; friendIn = 11; hideFriends(); clearFans(); squad = 0; squadAt = squadStep = TUNE.fansAt; ariZ = 2.6; record = false; bros.forEach(b => { b.mic.visible = true; b.body.rotation.set(0, 0, 0); b.body.position.set(0, 0, 0); }); ari.mic.visible = false; ari.root.visible = true; ari.body.rotation.set(0, 0, 0);
+}
+let popT = 0;
+function pop(s, d = 1.1) { $('pop').textContent = s; $('pop').className = 'on'; popT = d; }
+const bitMats = {};
+function burst(x, y, z, cols, n = 10, pow = 4) { for (let i = 0; i < n; i++) { const c = pick(cols), m = box(.14, .14, .14, bitMats[c] = bitMats[c] || new THREE.MeshBasicMaterial({color: c}), x, y, z); scene.add(m); bits.push({m, vx: rnd(-pow, pow), vy: rnd(1, pow * 1.5), vz: rnd(-pow, pow * .4), l: rnd(.35, .8)}); } }
+
+// ---------- Sound ----------
+let AC = null, muted = false, out;
+function audio() { if (AC) { AC.resume(); return; } try { AC = new (window.AudioContext || webkitAudioContext)(); out = AC.createGain(); out.gain.value = muted ? 0 : .9; out.connect(AC.destination); } catch (e) {} }
+function tone(f, d, type = 'square', vol = .12, to = f, at = 0) { if (!AC) return; const s = AC.currentTime + at, o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f, s); o.frequency.exponentialRampToValueAtTime(Math.max(20, to), s + d); g.gain.setValueAtTime(vol, s); g.gain.exponentialRampToValueAtTime(.001, s + d); o.connect(g).connect(out); o.start(s); o.stop(s + d); }
+function noise(d, vol, f) { if (!AC) return; const n = AC.sampleRate * d | 0, b = AC.createBuffer(1, n, AC.sampleRate), c = b.getChannelData(0), s = AC.createBufferSource(), q = AC.createBiquadFilter(), g = AC.createGain(); for (let i = 0; i < n; i++) c[i] = (Math.random() * 2 - 1) * Math.sin(i / n * Math.PI); q.type = 'bandpass'; q.frequency.value = f; q.Q.value = .7; g.gain.value = vol * 2; s.buffer = b; s.connect(q).connect(g).connect(out); s.start(); }
+let heartN = 0, heartT = 0;
+const sfx = {
+  jump: () => tone(260, .16, 'square', .1, 560), slide: () => tone(500, .22, 'sawtooth', .06, 120), lane: () => tone(340, .07, 'triangle', .12, 460),
+  heart: () => { heartN = t - heartT < .5 ? Math.min(heartN + 1, 10) : 0; heartT = t; tone(660 * Math.pow(2, heartN / 12), .09, 'square', .06); },
+  cheer: () => { noise(.9, .1, 1500); [784, 988, 1175].forEach((f, i) => tone(f, .16, 'triangle', .08, f * 1.15, i * .05)); }, snap: () => { tone(1800, .04, 'square', .1, 900); tone(1200, .06, 'square', .08, 500, .07); noise(.4, .05, 2200); },
+  space: () => [660, 880, 660, 990].forEach((f, i) => tone(f, .1, 'sine', .16, f, i * .11)), sparkle: () => [1047, 1319, 1568, 2093, 1568, 2093].forEach((f, i) => tone(f, .12, 'triangle', .1, f, i * .06)), fly: () => { tone(120, .9, 'sawtooth', .12, 520); tone(70, .9, 'square', .06, 260); },
+  kong: () => [392, 392, 523, 659, 784].forEach((f, i) => { const at = [0, .12, .24, .36, .5][i]; tone(f, i > 3 ? .5 : .12, 'sawtooth', .07, f, at); tone(f, i > 3 ? .5 : .12, 'square', .04, f, at); }), slip: () => tone(900, .45, 'triangle', .16, 160),
+  hit: () => { tone(160, .28, 'sawtooth', .2, 50); tone(90, .3, 'square', .12, 40); }, live: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .1, 'square', .1, f, i * .06)),
+  caught: () => [392, 370, 330, 262, 196].forEach((f, i) => tone(f, .2, 'triangle', .22, f, i * .13)), news: () => [523, 523, 523, 698, 523, 698, 880].forEach((f, i) => tone(f, .13, 'square', .09, f, i * .11))
+};
+const SONGS = {title: 'Railrush-Ready-128.wav', game: 'Railrush-128.wav', power: 'Railrush-PowerUp-128.wav'}, MUSIC_VOLUME = .4, song = {}, ready = {}; let blocked = false;
+for (const k in SONGS) { const a = song[k] = new Audio(); a.loop = true; a.preload = 'auto'; a.volume = MUSIC_VOLUME; a.addEventListener('canplay', () => { ready[k] = true; });
+  // From a web server, fetch the whole file first: simple servers cannot jump to the middle of a song, and the layers need that to stay in step.
+  if (location.protocol.startsWith('http')) fetch(SONGS[k]).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => { a.src = URL.createObjectURL(b); }).catch(() => { a.src = SONGS[k]; }); else a.src = SONGS[k];
+}
+// All songs run together the whole time, like layers of one song, and only one is heard. Switching is a short fade,
+// so the beat and the chords carry straight on. "Ready" is heard on the menu, while paused and on the news.
+const level = {title: 0, game: 0, power: 0}, trim = {title: 0, game: 0, power: 0}, nextFix = {title: 0, game: 0, power: 0}, FADE = .09;
+let heard = 'title', fadeAt = 0;
+function songGap(k) { // seconds that layer k is ahead of the one being heard
+  const d = song.title.duration, g = song[k].currentTime - song[heard].currentTime; return g - d * Math.round(g / d);
+}
+function syncSong() {
+  const now = performance.now() / 1000, step = clamp((now - fadeAt) / FADE, 0, 1), on = !document.hidden && !(paused && !document.hasFocus()), keys = Object.keys(song).filter(k => ready[k]);
+  fadeAt = now; heard = mode !== 'play' || paused ? 'title' : ready.power && (live > 0 || ride > 0 || banana > 0 || fly > 0 || magnet > 0) ? 'power' : 'game'; if (!ready[heard]) heard = keys[0];
+  // Wait until every song that exists has loaded, so that they start together.
+  if (on && !blocked && Object.keys(song).every(k => ready[k] || song[k].error) && keys.some(k => song[k].paused)) for (const k of keys) { if (song[k].paused) song[k].play().catch(e => { if (e.name === 'NotAllowedError') blocked = true; }); nextFix[k] = now + .4; }
+  if (!on) for (const k of keys) if (!song[k].paused) song[k].pause();
+  for (const k of keys) {
+    const a = song[k]; level[k] = clamp(level[k] + (k === heard ? step : -step), 0, 1); a.volume = MUSIC_VOLUME * Math.sin(level[k] * Math.PI / 2); a.muted = muted || level[k] <= 0;
+    // Nudge a silent layer back in step if it has slipped, and learn how long the jump itself takes.
+    if (k === heard || level[k] > 0 || a.paused || a.seeking || song[heard].paused || now < nextFix[k] || !a.seekable.length || a.seekable.end(0) < a.duration - 1 || Math.abs(a.duration - song[heard].duration) > .1) continue;
+    const g = songGap(k); nextFix[k] = now + .5; if (Math.abs(g) < .012) continue;
+    if (Math.abs(g) < .4) trim[k] = clamp(trim[k] - g * .8, -.3, .3); a.currentTime = (song[heard].currentTime + trim[k] + a.duration) % a.duration; nextFix[k] = now + 1.2;
+  }
+}
+for (const n of ['pointerdown', 'keydown']) addEventListener(n, () => { blocked = false; }, true);
+
+// ---------- Rules ----------
+function move(d) { if (mode !== 'play' || paused) return; const l = clamp(p.lane + d, 0, 2); if (l !== p.lane) { p.from = p.lane; p.lane = l; sfx.lane(); } }
+function jump() { if (mode === 'play' && !paused) p.buffer = .16; }
+function slide() { if (mode !== 'play' || paused) return; if (!p.ground) p.vy = Math.min(p.vy, -15); if (p.slide <= 0) sfx.slide(); p.slide = TUNE.slideTime; }
+// The scooter takes the hit: it breaks, everything close by is cleared, and you run on.
+function saved() {
+  ride = 0; p.safe = 1.3; sfx.hit(); shake = calm ? 0 : .35; pop('Saved by the scooter!', 1.2); burst(p.x, p.y + .5, -.4, ['#14b8a6', '#0d7f74', '#ffffff', '#1b1d21'], 26, 5);
+  for (const o of things) if (o.z - o.len < 1 && o.z > -15 && Math.abs(o.x - p.x) < 1.6 && !PICK[o.type]) { o.dead = true; burst(o.x, .8, Math.min(0, o.z), ['#ffffff', '#c9ccd0', '#ffd23f'], 8); }
+}
+const PICK = {heart: 1, mic: 1, hopp: 1, banana: 1, rocket: 1, crown: 1};
+function stumble(why) {
+  if (p.safe > 0) return; if (ride > 0) return saved(); stumbles++; sfx.hit(); shake = calm ? 0 : .35; slow = .55; burst(p.x, p.y + .6, 0, ['#ffffff', '#ffd23f', '#c3cbd4'], 14);
+  if (chase > 0) return caught(why); chase = TUNE.chaseTime; p.safe = .9; if (squad > 0) { squad--; mobIn = .75; } pop(pick(['Oof!', 'He is right behind you!', 'Give it back!']), 1);
+}
+function caught(why) { mode = 'grab'; modeT = 0; cause = why; sfx.hit(); shake = calm ? 0 : .4; pop('Got you!', 1.4); }
+function update(dt) {
+  modeT += dt; if (popT > 0 && (popT -= dt) <= 0) $('pop').className = '';
+  shake = Math.max(0, shake - dt);
+  for (const b of bits) { b.m.position.x += b.vx * dt; b.m.position.y += b.vy * dt; b.m.position.z += b.vz * dt; b.vy -= 14 * dt; if ((b.l -= dt) <= 0) scene.remove(b.m); } bits = bits.filter(b => b.l > 0);
+  if (mode === 'news') { t += dt; return; }
+  t += dt; let v = mode === 'title' ? 7 : speed(); if (mode === 'grab') v = Math.max(0, 9 * (1 - modeT / .9)); if (mode === 'title') { t %= 1000; }
+  const step = v * dt; roadTex.offset.y += step / 8; paveTex.offset.y += step / 2;
+  for (const S of sides) for (const g of S.list) { g.position.z += step; }
+  for (const g of strings) { g.position.z += step; if (g.position.z > 12) g.position.z -= 186; }
+  for (const S of sides) while (S.list[0].position.z - S.list[0].userData.len / 2 > BACK) { const g = S.list.shift(), l = S.list[S.list.length - 1]; g.position.z = l.position.z - l.userData.len / 2 - g.userData.len / 2; S.list.push(g); }
+  for (const o of things) { o.z += step; o.m.position.z = o.z; if (o.fly && o.type === 'tourist') { o.m.position.x += o.fly * dt * 1.4; o.m.rotation.y += dt * 9; o.m.position.y = Math.abs(Math.sin(o.vy += dt * 9)) * .3; } else if (o.fly) { o.vy -= 16 * dt; o.m.position.y += o.vy * dt; o.m.position.x += o.fly * dt; o.m.rotation.z += dt * 7; } }
+  moveFriend(step, dt); moveFans(step, dt);
+  if (mode === 'grab') { if (modeT > 1.7) report(); return; }
+  if (mode !== 'play') return;
+
+  dist += step; live = Math.max(0, live - dt); if (ride > 0 && (ride -= dt) <= 0) { ride = 0; burst(p.x, p.y + .3, 0, ['#14b8a6', '#fff'], 10); } chase = Math.max(0, chase - dt); slow = Math.max(0, slow - dt); p.safe = Math.max(0, p.safe - dt); p.slide = Math.max(0, p.slide - dt); p.buffer -= dt; micIn -= dt; hoppIn -= dt; friendIn -= dt; magnet = Math.max(0, magnet - dt); banana = Math.max(0, banana - dt); slip = Math.max(0, slip - dt);
+  nextZ += step; while (nextZ > FAR + 10) nextZ -= spawnRow(nextZ, speed());
+  const tx = (p.lane - 1) * LANE; p.x += clamp(tx - p.x, -15 * dt, 15 * dt);
+  // What is under our feet: road, ramp or bus roof
+  let floor = 0; for (const o of things) if (o.h && !o.dead && Math.abs(o.x - p.x) < 1.2) {
+    if (o.z >= 0 && o.z - o.len <= .2 && p.y > roofAt(o) - .52) floor = Math.max(floor, roofAt(o));
+    if (o.ramp && o.z < 0 && o.z + RAMP > 0) { const h = BUS_H * (o.z + RAMP) / RAMP; if (p.y > h - .7) floor = Math.max(floor, h); }
+  }
+  if (fly > 0) {
+    p.ground = false; p.vy = 0; p.slide = 0; p.y += clamp(TUNE.flyHeight - p.y, -4 * dt, 13 * dt); fly -= dt;
+    // Only come down where there is room: no bus or car front in the lane at the moment of landing.
+    if (fly <= 0) { const v = speed(), busy = things.some(o => o.h && o.lane === p.lane && o.z < -v * .45 && o.z > -v * 1.7); if (busy && (flyMore -= dt) > 0) fly = .001; else { fly = 0; p.safe = 1.4; } }
+  } else if (p.buffer > 0 && p.ground) { p.vy = banana > 0 ? TUNE.bananaJump : TUNE.jump; if (banana > 0) burst(p.x, p.y + .1, .2, ['#ffd92e', '#fff'], 6, 2.5); p.ground = false; p.buffer = 0; p.slide = 0; sfx.jump(); }
+  if (p.ground && p.y > floor + .25) p.ground = false;
+  if (!p.ground && fly <= 0) { p.vy -= TUNE.gravity * dt; p.y += p.vy * dt; if (p.y <= floor && p.vy <= 0) { p.y = floor; p.vy = 0; p.ground = true; } } else if (p.ground) p.y = floor;
+  p.floor = floor;
+  const top = p.y + (p.slide > 0 ? .8 : 1.7);
+  for (const o of things) {
+    const dx = Math.abs(o.x - p.x); o.cool -= dt;
+    if (o.dead) continue;
+    if (o.air) continue;
+    if (magnet > 0 && o.type === 'heart' && o.z > -17 && o.z < 1) { const q = Math.min(1, dt * (o.z > -7 ? 14 : 6)); o.x += (p.x - o.x) * q; o.y += (p.y + .8 - o.y) * q; o.m.position.x = o.x; o.m.position.y = o.y; }
+    if (PICK[o.type]) {
+      if (o.z > -.7 - step && o.z < .8 && dx < .95 && Math.abs(o.y - p.y - .8) < 1.15) { o.dead = true; if (o.type === 'heart') { give(1); sfx.heart(); burst(o.x, o.y, 0, [live > 0 ? '#ffcf3a' : '#f0304f', '#fff'], 4, 2.4); } else if (o.type === 'rocket') {
+        fly = TUNE.flyTime; flyMore = 2.5; chase = 0; p.slide = 0; sfx.fly(); pop('Lift-off!', 1.2); burst(o.x, .6, 0, ['#ff8a1f', '#fff0a0', '#ffffff'], 22);
+        for (let i = 0, l = p.lane, z = -TUNE.speedMax * .9; z > -speed() * TUNE.flyTime * .95; i++) { extra.push([l, z]); z -= 11; l = clamp(l + pick([-1, 1]), 0, 2); } // hearts in the sky
+      } else if (o.type === 'crown') { magnet = TUNE.magnetTime; sfx.sparkle(); pop('Heart magnet!', 1.2); burst(o.x, 1, 0, ['#f062a6', '#ffffff', '#ffd92e'], 20); } else if (o.type === 'banana') { banana = TUNE.bananaTime; chase = 0; slip = 1.7; peel.visible = true; peel.position.set(p.x + 1, 0, -.6); sfx.live(); setTimeout(() => mode === 'play' && sfx.slip(), 350); pop('Banana! Super jumps', 1.3); burst(o.x, 1, 0, ['#ffd92e', '#fff3a8'], 16); } else if (o.type === 'hopp') { ride = TUNE.rideTime; chase = 0; sfx.live(); pop('Hopp on!'); burst(o.x, .6, 0, ['#14b8a6', '#fff'], 18); } else { live = TUNE.liveTime; sfx.live(); pop('Going live! Double likes'); burst(o.x, 1, 0, ['#1f66b5', '#fff', '#ffcf3a'], 20); } }
+      else o.m.rotation.y = t * 3 + o.z * .12;
+      if (o.type === 'heart') o.m.material = live > 0 ? goldMat : heartMat; continue;
+    }
+    if (o.type === 'fan') { // a superfan: a quick selfie costs speed, but pays in hearts
+      if (o.z > -60) { cheer(o.fan); o.fan.heart.rotation.y = t * 3; }
+      if (o.met) { o.aside = Math.min(1.1, (o.aside || 0) + dt * 9); o.m.position.x = o.x + o.aside * o.dir; }
+      if (!o.met && fly <= 0 && o.z > -.6 - step && o.z < .8 && dx < 1.15 && p.y < 1.6) { o.met = 1; o.dir = p.x > o.x + .05 ? -1 : 1; o.fan.heart.visible = false; give(TUNE.selfie); sfx.snap(); burst(o.x, 1.5, -.3, ['#ffffff', '#ffffff', '#f0304f', '#ff7fa0'], 22, 3.5); pop('Selfie! +' + TUNE.selfie * (live > 0 ? 2 : 1), 1); if (ride <= 0) { slow = 1.1; chase = Math.max(chase, 2.5); } } continue;
+    }
+    if (fly > 0 || o.fly || o.z < -.35 || o.z - o.len > .35) continue;
+    if (o.h) {
+      if (dx > 1.33 || p.y > roofAt(o) - .52 || o.cool > 0) continue;
+      const head = o.z - step <= -.3;
+      if (head && dx < .95) { if (ride > 0) { saved(); continue; } return caught(o.taxi ? 'taxi' : o.type); }
+      // Clipped the side: bounce back to the lane we came from.
+      o.cool = .5; p.lane = p.from !== o.lane ? p.from : clamp(o.lane + (p.x > o.x ? 1 : -1), 0, 2); p.from = p.lane; stumble('side'); if (mode !== 'play') return; continue;
+    }
+    if (dx > 1.15) continue;
+    if (o.type === 'high' ? top > 1.24 && p.y < 2.1 : p.y < (o.type === 'tourist' ? 2 : o.type === 'bike' ? .8 : .72)) { o.fly = rnd(2, 5) * (o.x > p.x ? 1 : -1); o.vy = 6; stumble(o.type); if (mode !== 'play') return; }
+  }
+  extra.forEach(([l, z]) => hearts(l, z, 5, TUNE.flyHeight + .8)); extra.length = 0;
+  // Side of a ramp
+  if (fly <= 0) for (const o of things) if (o.ramp && o.cool <= 0 && o.z < 0 && o.z + RAMP > 0 && Math.abs(o.x - p.x) < 1.2 && p.y < BUS_H * (o.z + RAMP) / RAMP - .7) { o.cool = .6; p.lane = p.from !== o.lane ? p.from : p.lane; stumble('side'); if (mode !== 'play') return; }
+  things = things.filter(o => { if (o.dead || o.z - o.len > 12) { scene.remove(o.m); return false; } return true; });
+}
+const NAMES = ['Hálfdán', 'Matti'];
+function report() {
+  const name = NAMES[who];
+  mode = 'news'; modeT = 0; const m = Math.floor(dist); record = m > best; if (record) { best = m; try { localStorage.setItem('vaeb-run-best', best); } catch (e) {} }
+  const n = x => x.toLocaleString('en');
+  $('headline').textContent = m < 150 ? `${name} caught in shortest getaway in Icelandic history` : record && m > 600 ? `${name} caught after the longest chase ever` : cause === 'bus' ? `${name} stopped by the number 14 bus` : cause === 'car' ? `${name} stuck in Hringbraut traffic` : cause === 'taxi' ? `${name} fails to catch a cab` : cause === 'tourist' ? `Tourist photographs ${name} from VÆB being caught` : cause === 'bike' ? `Parked bikes bring down ${name} from VÆB` : cause === 'low' ? `${name} foiled by endless roadworks` : cause === 'high' ? `${name} from VÆB forgets to duck` : pick([`${name} caught on Hringbraut, mic is safe`, `RÚV gets its mic back from ${name}`]);
+  $('facts').textContent = `Caught after ${n(m)} metres. The video already has ${n(likes * 100)} likes. ` + (record ? 'That is a new record.' : `The record is ${n(best)} metres.`);
+  $('pop').className = ''; $('hud').hidden = true; $('news').hidden = false; sfx.caught(); setTimeout(() => mode === 'news' && sfx.news(), 750);
+}
+function start() { if (mode === 'news' && modeT < .5) return; audio(); reset(); mode = 'play'; blocked = false; syncSong(); $('panel').hidden = $('news').hidden = true; $('hud').hidden = false; pop('Give me back my mic!', 1.5); }
+function toTitle() { if (paused) pause(false); mode = 'title'; reset(); $('pop').className = ''; $('news').hidden = $('hud').hidden = true; $('panel').hidden = false; }
+
+// ---------- Drawing ----------
+const look = new THREE.Vector3(), eye = new THREE.Vector3(); let W = 0, HH = 0;
+function view() { const w = innerWidth, h = innerHeight; if (w === W && h === HH) return; W = w; HH = h; renderer.setSize(w, h, false); const a = w / h; cam.aspect = ncam.aspect = a; cam.fov = clamp(2 * Math.atan(Math.tan(.5) / a) * 57.3, 56, 82); ncam.fov = clamp(2 * Math.atan(Math.tan(.34) / a) * 57.3, 36, 62); cam.updateProjectionMatrix(); ncam.updateProjectionMatrix(); }
+function draw() {
+  view(); if (mode === 'news') { newsPose(); const wide = W / HH > 1.15; ncam.position.set(0, 1.55, -4.6); ncam.lookAt(0, wide ? .95 : .7, 0); renderer.render(news, ncam); return; }
+  const me = bros[who], other = bros[1 - who], cad = t * (mode === 'title' ? 10 : 9 + speed() * .32);
+  other.root.visible = mode === 'title'; board.visible = mode === 'play' && ride > 0 && fly <= 0 && (ride > 1.5 || Math.sin(ride * 22) > -.3);
+  if (mode === 'title') {
+    me.root.position.set(.55, 0, 0); other.root.position.set(-.65, 0, .7); ari.root.position.set(.1, 0, 3); runPose(me, cad, true); runPose(other, cad + 1.7, false); other.mic.visible = false; runPose(ari, cad * 1.1 + .6, false); ari.armR.rotation.x = 1.6 + Math.sin(t * 6) * .3; ari.shadow.position.y = me.shadow.position.y = .03;
+    const wide = W / HH > 1.15; ari.root.position.x = wide ? -2.7 : -1; eye.set(1.7, 1.5, -4.6); look.set(wide ? 1.4 : .05, wide ? 1 : -.55, .6);
+  } else {
+    me.root.position.set(p.x, p.y, 0); me.shadow.position.y = p.floor - p.y + .03; me.root.rotation.y = clamp(((p.lane - 1) * LANE - p.x) * -.22, -.4, .4);
+    if (mode === 'grab') {
+      const q = Math.min(1, modeT / .45); runPose(me, 0, true); me.body.rotation.x = -q * 1.45; me.body.position.set(0, .12 * q, -.6 * q); me.armR.rotation.set(Math.PI * .95, 0, 0); if (modeT > .55) { me.mic.visible = false; ari.mic.visible = true; }
+    } else if (p.slide > 0) { runPose(me, 0, true); me.body.rotation.x = 1.15; me.body.position.set(0, .1, -.5); me.legL.rotation.x = .35; me.legR.rotation.x = .1; me.armR.rotation.set(2.2, 0, 0); }
+    else if (!p.ground) { runPose(me, .9, true); me.legL.rotation.x = 1.1; me.legR.rotation.x = -.5; me.armL.rotation.set(2.4, 0, -.4); }
+    else runPose(me, cad, true);
+    if (mode === 'play' && fly > 0) { runPose(me, 0, true); me.body.rotation.x = -.5; me.body.position.y = calm ? 0 : Math.sin(t * 7) * .1; me.legL.rotation.x = -.25 + Math.sin(t * 9) * .12; me.legR.rotation.x = -.45 - Math.sin(t * 9) * .12; me.armL.rotation.set(-.5, 0, -.5); } else if (mode === 'play' && ride > 0) { // standing on the scooter, one hand on the handlebar
+      const low = p.slide > 0; if (!low) runPose(me, 0, true); me.body.position.set(0, low ? .12 : .26, low ? .1 : .1); me.body.rotation.set(low ? .75 : -.08, 0, me.root.rotation.y * -.5); me.legL.rotation.x = low ? .5 : .28; me.legR.rotation.x = -.22; me.armL.rotation.set(low ? .5 : 1.05, 0, .35); me.armR.rotation.set(low ? 2.1 : Math.PI * .93, 0, -.18);
+      board.position.set(p.x, p.y, 0); board.rotation.set(0, me.root.rotation.y, me.root.rotation.y * .5);
+    }
+    if (fiveT > 0 && mode === 'play') (fiveSide < 0 ? me.armL : me.armR).rotation.set(1.9, 0, fiveSide * 1.1);
+    if (slow > 0 && mode === 'play') me.body.rotation.z = Math.sin(t * 28) * .16;
+    // Ari keeps up right behind while the chase is on, then drops back behind the camera.
+    const goal = mode === 'grab' ? .75 : chase > 0 ? 2.3 : 9; ariZ += (goal - ariZ) * (mode === 'grab' ? .14 : chase > 0 ? .07 : .025); if (slip > 0) ariZ = slip > .95 ? 1.1 : 1.1 + (.95 - slip) * 8; if (mobT > 0) ariZ = mobT > 1.5 ? 2.2 : 2.2 + (1.5 - mobT) * 6; ari.root.visible = ariZ < 6;
+    ari.root.position.x += (p.x + (mode === 'grab' ? .35 : slip > 0 ? 1.15 : .85) - ari.root.position.x) * .12; ari.root.position.z = ariZ; ari.root.position.y += ((mode === 'grab' ? p.y : p.floor > 1 ? p.floor : p.y * .8) - ari.root.position.y) * .15; ari.shadow.position.y = .03;
+    runPose(ari, mode === 'grab' && modeT > .8 ? 0 : cad * 1.05 + .8, false); ari.armL.rotation.x = 1.7 + Math.sin(t * 9) * .2; if (mode === 'grab' && modeT > .55) { ari.armR.rotation.set(Math.PI * .95, 0, -.1); ari.body.position.y = Math.abs(Math.sin(modeT * 9)) * .2; }
+    if (mobT > 0) { // stuck in a ring of selfies
+      ari.head.rotation.y = Math.sin(t * 5) * .5; ari.armL.rotation.set(2.5 + Math.sin(t * 13) * .3, 0, -.5); ari.armR.rotation.set(2.5 - Math.sin(t * 13) * .3, 0, .5); ari.legL.rotation.x = ari.legR.rotation.x = 0; ari.root.position.x += (1.1 - ari.root.position.x) * .1;
+      mob.forEach((f, i) => { const inn = clamp((3 - mobT) / .35, 0, 1), a = [2.5, 3.8, 1.3, 5, .2][i], x = Math.sin(a) * 1.05, z = Math.cos(a) * -.95; cheer(f); f.g.visible = ariZ < 6.2; f.g.position.x = ari.root.position.x + x + (1 - inn) * (x < 0 ? -5 : 5); f.g.position.z = ariZ + z; f.g.rotation.y = Math.atan2(-x, -z); if (!f.sign) f.armR.rotation.set(-1.7, 0, 0); });
+    } else if (mob[0].g.visible) mob.forEach(f => { f.g.visible = false; });
+    if (slip > 0 && slip < 1.35) { const q = clamp((1.35 - slip) / .4, 0, 1); ari.body.rotation.x = q * 1.5; ari.body.position.set(0, Math.sin(q * Math.PI) * .9 + q * .15, q * .3); ari.legL.rotation.x = .5; ari.legR.rotation.x = -.2; ari.armL.rotation.set(2.6, 0, -.7); ari.armR.rotation.set(2.6, 0, .7); }
+    eye.set(p.x * .68, 4.1 + p.y * .7, 6.4); look.set(p.x * .72, 1.35 + p.y * .7, -6.5);
+  }
+  if (jet.parent !== me.body) me.body.add(jet); if (tiara.parent !== me.head) me.head.add(tiara); jet.visible = mode === 'play' && fly > 0; tiara.visible = mode === 'play' && magnet > 0 && (magnet > 1.5 || Math.sin(magnet * 22) > -.3); if (jet.visible) jet.userData.fire.scale.y = .8 + Math.random() * .6;
+  if (mode === 'title') me.root.rotation.y = 0;
+  cam.position.lerp(eye, mode === 'title' ? 1 : .16); if (shake > 0) cam.position.x += rnd(-.12, .12), cam.position.y += rnd(-.12, .12); lookNow.lerp(look, mode === 'title' ? 1 : .16); cam.lookAt(lookNow);
+  sun.position.set(-6, 9, mode === 'title' ? -9 : 7); far.position.x = cam.position.x * .6; far.visible = mode !== 'title'; renderer.render(scene, cam);
+}
+const lookNow = new THREE.Vector3(0, 1, -6);
+let hud = '';
+function drawHud() { const s = [dist | 0, likes, live > 0, ride * 10 | 0, banana * 10 | 0, fly * 10 | 0, magnet * 10 | 0, squad, mode].join(); if (s === hud) return; hud = s; $('metres').textContent = (dist | 0) + ' m'; $('count').textContent = likes; for (const [k, v, max] of [['ride', ride, TUNE.rideTime], ['banana', banana, TUNE.bananaTime], ['fly', fly, TUNE.flyTime], ['magnet', magnet, TUNE.magnetTime]]) { $(k).hidden = !(v > 0 && mode === 'play'); $(k + 'Bar').style.width = clamp(v / max * 100, 0, 100) + '%'; } $('squad').hidden = !(squad > 0 && mode === 'play'); $('squad').textContent = squad > 1 ? 'Fans ready ×' + squad : 'Fans ready'; $('likes').className = live > 0 ? 'box live' : 'box'; }
+
+// ---------- Input ----------
+function pause(v) { if (v && mode !== 'play' || v === paused) return; paused = v; $('pop').textContent = v ? 'Paused. Tap or press P' : ''; $('pop').className = v ? 'on' : ''; popT = 0; }
+const KEYS = {ArrowLeft: () => move(-1), KeyA: () => move(-1), ArrowRight: () => move(1), KeyD: () => move(1), ArrowUp: jump, KeyW: jump, Space: jump, ArrowDown: slide, KeyS: slide};
+addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return; if (e.code === 'KeyM') return $('mute').click(); if (e.code === 'KeyP' || e.code === 'Escape') return pause(!paused);
+  if (!KEYS[e.code] || e.target.closest && e.target.closest('button') && mode !== 'play') return; e.preventDefault(); if (e.repeat) return; if (paused) return pause(false);
+  if (mode === 'title' || mode === 'news') { if (e.code === 'Space') start(); return; } KEYS[e.code]();
+});
+// Swipes fire as soon as the finger has moved far enough, and one touch can hold several.
+let sx = 0, sy = 0, touching = false;
+$('stage').addEventListener('pointerdown', e => { if (e.target.closest('button,#panel')) return; if (paused) return pause(false); touching = true; sx = e.clientX; sy = e.clientY; });
+addEventListener('pointermove', e => { if (!touching) return; const dx = e.clientX - sx, dy = e.clientY - sy; if (Math.max(Math.abs(dx), Math.abs(dy)) < 26) return; if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 1 : -1); else if (dy < 0) jump(); else slide(); sx = e.clientX; sy = e.clientY; if (e.pointerType !== 'mouse') touching = 'used'; });
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { touching = false; });
+function choose(i) { who = i; try { localStorage.setItem('vaeb-run-brother', i); } catch (e) {} for (const b of $('who').children) b.setAttribute('aria-pressed', +b.dataset.i === i); bros[i].mic.visible = true; }
+$('who').addEventListener('click', e => { const b = e.target.closest('button'); if (b) choose(+b.dataset.i); });
+for (const id of ['go', 'again']) $(id).addEventListener('click', e => { e.currentTarget.blur(); start(); });
+$('home').addEventListener('click', toTitle); $('menu').addEventListener('click', e => { e.currentTarget.blur(); toTitle(); });
+$('mute').addEventListener('click', e => { muted = !muted; $('mute').textContent = muted ? 'Muted' : 'Sound'; $('mute').setAttribute('aria-pressed', muted); if (out) out.gain.value = muted ? 0 : .9; syncSong(); e.currentTarget.blur(); });
+addEventListener('blur', () => pause(true)); document.addEventListener('visibilitychange', () => { if (document.hidden) pause(true); });
+
+// ---------- Loop ----------
+let prev = 0, acc = 0;
+function frame(now) { const dt = Math.min(.05, (now - prev) / 1000 || 0); prev = now; if (!paused) { acc += dt; while (acc >= 1 / 120) { update(1 / 120); acc -= 1 / 120; } } syncSong(); draw(); drawHud(); requestAnimationFrame(frame); }
+choose(who); reset(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>
