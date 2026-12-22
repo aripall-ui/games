@@ -493,7 +493,7 @@ function burst(x, y, z, cols, n = 10, pow = 4) { for (let i = 0; i < n; i++) { c
 
 // ---------- Sound ----------
 let AC = null, muted = false, out;
-function audio() { if (AC) { AC.resume(); return; } try { AC = new (window.AudioContext || webkitAudioContext)(); out = AC.createGain(); out.gain.value = muted ? 0 : .9; out.connect(AC.destination); } catch (e) {} }
+function audio() { if (AC) { AC.resume().catch(() => {}); return; } try { AC = new (window.AudioContext || webkitAudioContext)(); out = AC.createGain(); out.gain.value = muted ? 0 : .9; out.connect(AC.destination); } catch (e) {} }
 function tone(f, d, type = 'square', vol = .12, to = f, at = 0) { if (!AC) return; const s = AC.currentTime + at, o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f, s); o.frequency.exponentialRampToValueAtTime(Math.max(20, to), s + d); g.gain.setValueAtTime(vol, s); g.gain.exponentialRampToValueAtTime(.001, s + d); o.connect(g).connect(out); o.start(s); o.stop(s + d); }
 function noise(d, vol, f) { if (!AC) return; const n = AC.sampleRate * d | 0, b = AC.createBuffer(1, n, AC.sampleRate), c = b.getChannelData(0), s = AC.createBufferSource(), q = AC.createBiquadFilter(), g = AC.createGain(); for (let i = 0; i < n; i++) c[i] = (Math.random() * 2 - 1) * Math.sin(i / n * Math.PI); q.type = 'bandpass'; q.frequency.value = f; q.Q.value = .7; g.gain.value = vol * 2; s.buffer = b; s.connect(q).connect(g).connect(out); s.start(); }
 let heartN = 0, heartT = 0;
@@ -507,9 +507,30 @@ const sfx = {
   caught: () => [392, 370, 330, 262, 196].forEach((f, i) => tone(f, .2, 'triangle', .22, f, i * .13)), news: () => [523, 523, 523, 698, 523, 698, 880].forEach((f, i) => tone(f, .13, 'square', .09, f, i * .11))
 };
 const SONGS = {title: 'Railrush-Ready-128.wav', game: 'Railrush-128.wav', power: 'Railrush-PowerUp-128.wav'}, MUSIC_VOLUME = .4, song = {}, ready = {}; let blocked = false;
-for (const k in SONGS) { const a = song[k] = new Audio(); a.loop = true; a.preload = 'auto'; a.volume = MUSIC_VOLUME; a.addEventListener('canplay', () => { ready[k] = true; });
-  // From a web server, fetch the whole file first: simple servers cannot jump to the middle of a song, and the layers need that to stay in step.
-  if (location.protocol.startsWith('http')) fetch(SONGS[k]).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => { a.src = URL.createObjectURL(b); }).catch(() => { a.src = SONGS[k]; }); else a.src = SONGS[k];
+// Songs play inside the game's own sound engine. A normal <audio> player makes phones treat the music as a separate
+// music app, with lock screen controls. A Track has the same controls as <audio>, so the rest of the code can use either.
+class Track {
+  constructor(buffer) { this.buffer = buffer; this.duration = buffer.duration; this.paused = true; this.at = 0; this.vol = 1; this.off = false; this.set = -1; this.seeking = false; this.seekable = {length: 1, end: () => buffer.duration}; this.gain = AC.createGain(); this.gain.gain.value = 0; this.gain.connect(AC.destination); }
+  get currentTime() { return this.paused ? this.at : (AC.currentTime - this.from) % this.duration; }
+  set currentTime(s) { const on = !this.paused; if (on) this.pause(); this.at = Math.max(0, s) % this.duration; if (on) this.play(); }
+  get volume() { return this.vol; } set volume(v) { this.vol = v; this.level(); }
+  get muted() { return this.off; } set muted(v) { this.off = v; this.level(); }
+  level() { const v = this.off ? 0 : this.vol; if (v !== this.set) { this.set = v; this.gain.gain.setTargetAtTime(v, AC.currentTime, .012); } }
+  play() { if (this.paused) { const s = this.src = AC.createBufferSource(); s.buffer = this.buffer; s.loop = true; s.connect(this.gain); s.start(0, this.at); this.from = AC.currentTime - this.at; this.paused = false; } return Promise.resolve(); }
+  pause() { if (this.paused) return; this.at = this.currentTime; this.src.stop(); this.src.disconnect(); this.paused = true; }
+}
+// "ambient" tells iPhones that this is game sound: no player on the lock screen, and it follows the silent switch.
+try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {}
+function player(k) { // the plain player, for when the game is opened straight from a folder
+  const a = song[k] = new Audio(); a.loop = true; a.preload = 'auto'; a.volume = MUSIC_VOLUME;
+  a.addEventListener('canplay', () => { ready[k] = true; }); a.addEventListener('error', () => { ready[k] = false; }); a.src = SONGS[k];
+}
+audio();
+for (const k in SONGS) {
+  if (!AC || !location.protocol.startsWith('http')) { player(k); continue; }
+  song[k] = {paused: true, currentTime: 0, duration: 0, pause() {}, play: () => Promise.resolve()}; // until the song has loaded
+  fetch(SONGS[k]).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((yes, no) => AC.decodeAudioData(b, yes, no)))
+    .then(b => { song[k] = new Track(b); ready[k] = true; }).catch(() => player(k));
 }
 // All songs run together the whole time, like layers of one song, and only one is heard. Switching is a short fade,
 // so the beat and the chords carry straight on. "Ready" is heard on the menu, while paused and on the news.
@@ -532,7 +553,9 @@ function syncSong() {
     if (Math.abs(g) < .4) trim[k] = clamp(trim[k] - g * .8, -.3, .3); a.currentTime = (song[heard].currentTime + trim[k] + a.duration) % a.duration; nextFix[k] = now + 1.2;
   }
 }
-for (const n of ['pointerdown', 'keydown']) addEventListener(n, () => { blocked = false; }, true);
+// Browsers only allow sound after a first tap or key press, and phones may stop it again after a call or a locked screen.
+for (const n of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(n, () => { blocked = false; if (AC && AC.state !== 'running' && !document.hidden) audio(); }, true);
+document.addEventListener('visibilitychange', () => { if (AC) (document.hidden ? AC.suspend() : AC.resume()).catch(() => {}); });
 
 // ---------- Rules ----------
 function move(d) { if (mode !== 'play' || paused) return; const l = clamp(p.lane + d, 0, 2); if (l !== p.lane) { p.from = p.lane; p.lane = l; sfx.lane(); } }
