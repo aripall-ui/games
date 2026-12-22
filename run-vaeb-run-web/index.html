@@ -45,7 +45,8 @@ dt{font-weight:700}dd{margin:0}
 .go{background:var(--red);color:#fff;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);font-weight:700;font-size:20px;padding:6px 26px}
 .go:active{transform:translateY(4px);box-shadow:none}
 #news{position:absolute;inset:0;pointer-events:none}
-#news button{pointer-events:auto}
+#news button,#news a{pointer-events:auto}
+.all{display:flex;align-items:center;justify-content:center;width:fit-content;min-height:44px;padding:0 12px;color:inherit;font-size:16px;text-underline-offset:4px}.all:focus-visible{outline:3px solid var(--red);outline-offset:1px}#panel .all{margin:8px auto -8px}#news .all:focus-visible{outline-color:#fff}
 #live{position:absolute;top:18px;left:18px;background:var(--red);color:#fff;font-weight:700;font-size:20px;padding:4px 14px;border:3px solid #fff}
 #third{position:absolute;left:0;right:0;bottom:0;background:#14233f;color:#fff;padding:0 max(18px,5vw) 18px}
 #tag{display:inline-block;transform:translateY(-50%);background:var(--red);font-weight:700;font-size:20px;padding:4px 14px}
@@ -55,7 +56,7 @@ dt{font-weight:700}dd{margin:0}
 #home{background:none;border:3px solid #fff;color:#fff;font-size:17px;padding:6px 18px}
 @media(min-aspect-ratio:115/100){#panel{left:5vw;bottom:auto;top:50%;transform:translateY(-50%)}}
 @media(max-width:520px){header{left:10px;right:10px;gap:7px}#powers{left:10px;top:64px}header .box{padding:5px 8px;font-size:18px}#panel{padding:12px 16px 16px}dl{font-size:15px}}
-@media(max-height:480px){#panel{padding:8px 18px 12px}h1{font-size:28px}#panel p{margin:3px 0 6px;font-size:15px}dl{font-size:14px;margin-bottom:6px}#who{margin-bottom:6px}}
+@media(max-height:480px){#panel{padding:8px 18px 12px}h1{font-size:28px}#panel p{margin:3px 0 6px;font-size:15px}dl{font-size:14px;margin-bottom:6px}#who{margin-bottom:6px}#panel .all{display:inline-flex;margin:0 0 0 8px}}
 </style>
 </head>
 <body>
@@ -81,6 +82,7 @@ dt{font-weight:700}dd{margin:0}
       <dt>On a phone</dt><dd>Swipe</dd>
     </dl>
     <button id="go" class="go">Run!</button>
+    <a class="all" href="../" hidden>All VÆB-Games</a>
   </section>
   <section id="news" hidden>
     <div id="live">Live</div>
@@ -88,7 +90,7 @@ dt{font-weight:700}dd{margin:0}
       <span id="tag">Breaking news</span>
       <h2 id="headline"></h2>
       <p id="facts"></p>
-      <div class="row"><button id="again" class="go">Run again</button><button id="home">Title screen</button></div>
+      <div class="row"><button id="again" class="go">Run again</button><button id="home">Title screen</button><a class="all" href="../" hidden>All VÆB-Games</a></div>
     </div>
   </section>
 </main>
@@ -678,12 +680,13 @@ addEventListener('keydown', e => {
 });
 // Swipes fire as soon as the finger has moved far enough, and one touch can hold several.
 let sx = 0, sy = 0, touching = false;
-$('stage').addEventListener('pointerdown', e => { if (e.target.closest('button,#panel')) return; if (paused) return pause(false); touching = true; sx = e.clientX; sy = e.clientY; });
+$('stage').addEventListener('pointerdown', e => { if (e.target.closest('button,a,#panel')) return; if (paused) return pause(false); touching = true; sx = e.clientX; sy = e.clientY; });
 addEventListener('pointermove', e => { if (!touching) return; const dx = e.clientX - sx, dy = e.clientY - sy; if (Math.max(Math.abs(dx), Math.abs(dy)) < 26) return; if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 1 : -1); else if (dy < 0) jump(); else slide(); sx = e.clientX; sy = e.clientY; if (e.pointerType !== 'mouse') touching = 'used'; });
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { touching = false; });
 function choose(i) { who = i; try { localStorage.setItem('vaeb-run-brother', i); } catch (e) {} for (const b of $('who').children) b.setAttribute('aria-pressed', +b.dataset.i === i); bros[i].mic.visible = true; }
 $('who').addEventListener('click', e => { const b = e.target.closest('button'); if (b) choose(+b.dataset.i); });
 for (const id of ['go', 'again']) $(id).addEventListener('click', e => { e.currentTarget.blur(); start(); });
+if (/-web\//.test(location.pathname)) for (const a of document.querySelectorAll('.all')) a.hidden = false; // the VÆB-Games page is one folder up
 $('home').addEventListener('click', toTitle); $('menu').addEventListener('click', e => { e.currentTarget.blur(); toTitle(); });
 $('mute').addEventListener('click', e => { muted = !muted; $('mute').textContent = muted ? 'Muted' : 'Sound'; $('mute').setAttribute('aria-pressed', muted); if (out) out.gain.value = muted ? 0 : .9; syncSong(); e.currentTarget.blur(); });
 addEventListener('blur', () => pause(true)); document.addEventListener('visibilitychange', () => { if (document.hidden) pause(true); });
