@@ -550,7 +550,7 @@ function pop(s, d = 1.1) { $('pop').textContent = s; $('pop').className = 'on'; 
 function burst(x, y, cols, n = 12, pow = 90) { for (let i = 0; i < n; i++) bits.push({x, y, vx: rnd(-pow, pow) + 50, vy: rnd(-pow * 1.6, -10), l: rnd(.4, .9), c: pick(cols), s: pick([1, 2, 2, 3])}); }
 
 let AC = null, muted = false, out;
-function audio() { if (AC) { AC.resume(); return; } try { AC = new (window.AudioContext || webkitAudioContext)(); out = AC.createGain(); out.gain.value = muted ? 0 : .9; out.connect(AC.destination); } catch (e) {} }
+function audio() { if (AC) { AC.resume().catch(() => {}); return; } try { AC = new (window.AudioContext || webkitAudioContext)(); out = AC.createGain(); out.gain.value = muted ? 0 : .9; out.connect(AC.destination); } catch (e) {} }
 function tone(f, d, type = 'square', vol = .12, to = f, at = 0) {
   if (!AC) return; const s = AC.currentTime + at, o = AC.createOscillator(), g = AC.createGain();
   o.type = type; o.frequency.setValueAtTime(f, s); o.frequency.exponentialRampToValueAtTime(Math.max(20, to), s + d);
@@ -571,10 +571,30 @@ const sfx = {
 // "game" and "power" run side by side, one of them silent, so a power-up switches version mid-beat.
 const SONGS = {title: 'Roa-Press-Play-Easy-16.wav', game: 'Roa-Straight.wav', power: 'Roa-Triplets.wav'}, MUSIC_VOLUME = .4;
 const song = {}, ready = {}; let blocked = false;
-for (const k in SONGS) {
+// Songs play inside the game's own sound engine. A normal <audio> player makes phones treat the music as a separate
+// music app, with lock screen controls. A Track has the same controls as <audio>, so the rest of the code can use either.
+class Track {
+  constructor(buffer) { this.buffer = buffer; this.duration = buffer.duration; this.paused = true; this.at = 0; this.vol = 1; this.off = false; this.set = -1; this.seeking = false; this.seekable = {length: 1, end: () => buffer.duration}; this.gain = AC.createGain(); this.gain.gain.value = 0; this.gain.connect(AC.destination); }
+  get currentTime() { return this.paused ? this.at : (AC.currentTime - this.from) % this.duration; }
+  set currentTime(s) { const on = !this.paused; if (on) this.pause(); this.at = Math.max(0, s) % this.duration; if (on) this.play(); }
+  get volume() { return this.vol; } set volume(v) { this.vol = v; this.level(); }
+  get muted() { return this.off; } set muted(v) { this.off = v; this.level(); }
+  level() { const v = this.off ? 0 : this.vol; if (v !== this.set) { this.set = v; this.gain.gain.setTargetAtTime(v, AC.currentTime, .012); } }
+  play() { if (this.paused) { const s = this.src = AC.createBufferSource(); s.buffer = this.buffer; s.loop = true; s.connect(this.gain); s.start(0, this.at); this.from = AC.currentTime - this.at; this.paused = false; } return Promise.resolve(); }
+  pause() { if (this.paused) return; this.at = this.currentTime; this.src.stop(); this.src.disconnect(); this.paused = true; }
+}
+// "ambient" tells iPhones that this is game sound: no player on the lock screen, and it follows the silent switch.
+try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {}
+function player(k) { // the plain player, for when the game is opened straight from a folder
   const a = song[k] = new Audio(); a.loop = true; a.preload = 'auto'; a.volume = MUSIC_VOLUME;
-  a.addEventListener('canplay', () => { ready[k] = true; }); a.addEventListener('error', () => { ready[k] = false; });
-  a.src = SONGS[k];
+  a.addEventListener('canplay', () => { ready[k] = true; }); a.addEventListener('error', () => { ready[k] = false; }); a.src = SONGS[k];
+}
+audio();
+for (const k in SONGS) {
+  if (!AC || !location.protocol.startsWith('http')) { player(k); continue; }
+  song[k] = {paused: true, currentTime: 0, duration: 0, pause() {}, play: () => Promise.resolve()}; // until the song has loaded
+  fetch(SONGS[k]).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((yes, no) => AC.decodeAudioData(b, yes, no)))
+    .then(b => { song[k] = new Track(b); ready[k] = true; }).catch(() => player(k));
 }
 const powered = () => mode === 'play' && (p.rush > 0 || p.cape > 0) && !!ready.power;
 function syncSong() {
@@ -590,8 +610,9 @@ function syncSong() {
   const g = song.game, w = song.power, off = Math.abs(g.currentTime - w.currentTime);
   if (!up && !g.paused && !w.paused && off > .04 && off < 39 && !w.seeking && w.seekable.length && w.seekable.end(0) > g.currentTime) w.currentTime = g.currentTime;
 }
-// Browsers only allow sound after a first click or key press.
-for (const n of ['pointerdown', 'keydown']) addEventListener(n, () => { blocked = false; }, true);
+// Browsers only allow sound after a first tap or key press, and phones may stop it again after a call or a locked screen.
+for (const n of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(n, () => { blocked = false; if (AC && AC.state !== 'running' && !document.hidden) audio(); }, true);
+document.addEventListener('visibilitychange', () => { if (AC) (document.hidden ? AC.suspend() : AC.resume()).catch(() => {}); });
 // A small original chase tune: semitones above A, null is a rest.
 const LEAD = [12,null,15,12, 17,null,15,12, 10,null,12,10, 7,null,null,null, 12,null,15,17, 19,null,17,15, 17,15,12,10, 12,null,null,null], BASS = [0,0,-4,-2,0,-4,-5,0];
 let step = 0, noteT = 0;
