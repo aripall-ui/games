@@ -678,10 +678,10 @@ addEventListener('keydown', e => {
   if (!KEYS[e.code] || e.target.closest && e.target.closest('button') && mode !== 'play') return; e.preventDefault(); if (e.repeat) return; if (paused) return pause(false);
   if (mode === 'title' || mode === 'news') { if (e.code === 'Space') start(); return; } KEYS[e.code]();
 });
-// Swipes fire as soon as the finger has moved far enough, and one touch can hold several.
+// A swipe fires as soon as the finger has moved far enough. One swipe is one move, however long: lift the finger to swipe again.
 let sx = 0, sy = 0, touching = false;
 $('stage').addEventListener('pointerdown', e => { if (e.target.closest('button,a,#panel')) return; if (paused) return pause(false); touching = true; sx = e.clientX; sy = e.clientY; });
-addEventListener('pointermove', e => { if (!touching) return; const dx = e.clientX - sx, dy = e.clientY - sy; if (Math.max(Math.abs(dx), Math.abs(dy)) < 26) return; if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 1 : -1); else if (dy < 0) jump(); else slide(); sx = e.clientX; sy = e.clientY; if (e.pointerType !== 'mouse') touching = 'used'; });
+addEventListener('pointermove', e => { if (!touching) return; const dx = e.clientX - sx, dy = e.clientY - sy; if (Math.max(Math.abs(dx), Math.abs(dy)) < 26) return; if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 1 : -1); else if (dy < 0) jump(); else slide(); touching = false; });
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { touching = false; });
 function choose(i) { who = i; try { localStorage.setItem('vaeb-run-brother', i); } catch (e) {} for (const b of $('who').children) b.setAttribute('aria-pressed', +b.dataset.i === i); bros[i].mic.visible = true; }
 $('who').addEventListener('click', e => { const b = e.target.closest('button'); if (b) choose(+b.dataset.i); });
