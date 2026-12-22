@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Catch that mic</title>
+<meta name="description" content="Chase VÆB across Reykjavík and get the RÚV mic back! A pixel-art running game for keyboard and phone.">
+<meta property="og:title" content="Catch that mic!">
+<meta property="og:description" content="Chase VÆB across Reykjavík and get the RÚV mic back! A pixel-art running game for keyboard and phone.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='3' y='1' width='10' height='9' fill='%231f66b5'/%3E%3Crect x='6' y='3' width='4' height='5' fill='%23fff'/%3E%3Crect x='7' y='10' width='2' height='6' fill='%232b2b35'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#2a1a2e;--cream:#fff3d6;--red:#d8323c;--teal:#1d5263}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:#5c7d9f;color:var(--ink);font:500 17px/1.45 "Pixelify Sans",ui-monospace,Menlo,monospace;overflow:hidden}
+main{position:relative;height:100%;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block}
+header{position:absolute;top:12px;left:16px;right:16px;display:flex;align-items:center;gap:12px;pointer-events:none}
+.box{background:var(--cream);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink)}
+#score{padding:6px 12px;font-weight:700;font-size:20px;line-height:26px;min-width:84px;text-align:center;font-variant-numeric:tabular-nums}
+#meter{flex:1;max-width:520px;margin:0 auto;height:44px;position:relative;padding:0 12px}
+#meter p{margin:0;font-size:14px;line-height:19px;display:flex;justify-content:space-between}
+#track{position:relative;height:11px;background:#e9cf9d;border:2px solid var(--ink)}
+#fill{position:absolute;inset:0 auto 0 0;background:var(--teal)}
+#fill.hot{background:var(--red)}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;min-width:44px;pointer-events:auto}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#mute{padding:0 10px;font-size:15px;width:98px}
+#boost{position:absolute;left:16px;top:66px;width:138px;padding:3px 10px 7px;font-size:14px;line-height:20px;pointer-events:none}
+#bar{display:block;height:7px;width:0;background:#2f7fb5}
+#veto{display:block;margin-top:3px}
+#boost.on{background:#ffd23f}#boost.on #bar{background:var(--red)}
+#panel{position:absolute;left:50%;top:72px;transform:translateX(-50%);width:min(430px,calc(100% - 32px));padding:18px 24px 20px;text-align:center;max-height:calc(100% - 80px);overflow-y:auto;touch-action:pan-y}
+h1{margin:0;font-size:clamp(34px,7vw,44px);line-height:1.05;font-weight:700;color:var(--red)}
+#msg{margin:8px 0 12px}
+#crew{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 6px}
+#crew button{display:flex;align-items:center;justify-content:center;gap:7px;padding:3px 4px;font-size:15px;font-weight:700;line-height:1.1;background:#fffaf0;border:3px solid var(--ink)}
+#crew canvas{position:static;width:36px;height:44px;flex:none;image-rendering:pixelated}
+#crew button[aria-pressed=true]{background:#ffd23f}
+#crew button:focus-visible{outline-color:var(--red);outline-offset:1px}
+#skill{margin:0 0 8px;font-size:15px;line-height:20px;font-weight:700;color:var(--teal)}
+#maps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 12px}
+#maps button{padding:0;font-size:13px;font-weight:700;background:#fffaf0;border:3px solid var(--ink)}
+#maps button[aria-pressed=true]{background:var(--teal);color:#fff}
+#maps button:focus-visible{outline-color:var(--red);outline-offset:1px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:0 14px;margin:0 auto 12px;text-align:left;width:fit-content;font-size:16px}
+dt{font-weight:700}dd{margin:0}
+#go{background:var(--red);color:#fff;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);font-weight:700;font-size:20px;padding:6px 26px}
+#go:active{transform:translateY(4px);box-shadow:none}
+#pop{position:absolute;left:0;right:0;top:24%;text-align:center;font-weight:700;font-size:clamp(28px,6vw,46px);line-height:1.1;color:#fff;text-shadow:3px 3px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink);pointer-events:none;opacity:0;transition:opacity .2s}
+#pop.on{opacity:1}
+#duck{position:absolute;right:16px;bottom:20px;width:88px;height:64px;font-weight:700;display:none}
+#menu{position:absolute;right:16px;top:72px;width:98px;font-size:15px}
+#home{display:block;margin:10px auto 0;background:none;border:0;text-decoration:underline;text-underline-offset:4px;font-size:16px}
+#home:focus-visible{outline-color:var(--red)}
+#throw{position:absolute;left:16px;bottom:20px;min-width:104px;height:64px;padding:0 14px;font-weight:700;background:#ffd23f}
+@media(pointer:coarse){#panel[hidden]~#duck{display:block}}
+@media(max-width:520px){#panel{display:flex;flex-direction:column}#go{align-self:center;flex:none}dl{order:2;margin:14px auto 4px}#menu{right:10px;width:64px}#panel{padding:14px 16px 18px}#maps{grid-template-columns:1fr 1fr}#maps button{font-size:15px}.opt{display:none}header{gap:8px;left:10px;right:10px}#mute{width:52px;font-size:0;padding:0}#mute::after{content:attr(data-short);font-size:15px}#score{min-width:66px;padding:6px}}
+@media(max-height:460px){#skill{margin-bottom:4px;font-size:14px;line-height:17px}#crew canvas{width:27px;height:33px}#crew{margin-bottom:5px}#maps{margin-bottom:8px}#panel{top:66px;padding:10px 18px 14px}h1{font-size:32px}#msg{margin:4px 0 6px}dl{margin:12px auto 4px;font-size:14px;gap:0 12px;order:2}#panel{display:flex;flex-direction:column;width:min(540px,calc(100% - 32px))}#go{align-self:center;flex:none}#home{margin-top:4px}}
+</style>
+</head>
+<body>
+<main id="stage">
+  <canvas id="c" role="img" aria-label="Ari Páll the news-man chasing VÆB, in silver coats, who hold a RÚV microphone"></canvas>
+  <header>
+    <div id="score" class="box" aria-label="Score">0</div>
+    <div id="meter" class="box"><p><span id="who">VÆB</span><span id="near">Give chase!</span></p><div id="track"><div id="fill"></div></div></div>
+    <button id="mute" class="box" data-short="On" aria-pressed="false">Sound on</button>
+  </header>
+  <div id="boost" class="box"><span id="papers">Papers 0/20</span><i id="bar"></i><span id="veto" hidden>Veto ready</span></div>
+  <div id="pop" aria-live="polite"></div>
+  <section id="panel" class="box">
+    <h1 id="title">Catch that mic!</h1>
+    <p id="msg">VÆB have the RÚV mic! Chase them across Reykjavík, news-man Ari Páll!</p>
+    <div id="crew" role="group" aria-label="Choose who chases"></div>
+    <p id="skill"></p>
+    <div id="maps" role="group" aria-label="Choose a map"></div>
+    <dl id="help">
+      <dt>Space or tap</dt><dd>Jump, again for double jump</dd>
+      <dt>Down or swipe</dt><dd>Duck, or drop fast</dd>
+      <dt class="opt">Land on birds</dt><dd class="opt">Bounce and gain ground</dd>
+      <dt>X or Throw</dt><dd id="helpThrow">Throw a paper plane</dd>
+      <dt id="helpPapers">20 newspapers</dt><dd id="helpDrink">Boost! Coffee works too</dd>
+    </dl>
+    <button id="go">Start the chase</button>
+    <button id="home" hidden>Title screen</button>
+  </section>
+  <button id="menu" class="box" hidden>Menu</button>
+  <button id="throw" class="box" hidden>Throw</button>
+  <button id="duck" class="box">Duck</button>
+</main>
+<script>
+// ---------- Tuning: change these to make the game easier or harder ----------
+const TUNE = {
+  speed: 122, speedPerLevel: 16, speedMax: 230,  // pixels per second
+  gravity: 930, gravityHeld: 610, jump: 288, doubleJump: 255,
+  startGap: 60,                                  // 0 = caught, 100 = escaped
+  closing: 0.9, closingDrop: 0.15, closingMin: 0, // gap closed per second
+  paper: 1.1, stomp: 4.5, stumble: 18, fall: 23,
+  papersForBoost: 20, rushTime: 4.5, rushClosing: 5,
+  swim: .58, // how fast you move in the pool, compared with running
+  capeTime: 4.5, planes: 3, planeHit: 8, freezeTime: 2.2, freezeClosing: 8,
+  // Each reporter's own power
+  ariPapers: 14,                                   // Ari: newspapers needed for a boost
+  taleTime: 2, taleClosing: 3, bookEvery: 26, bookMax: 3, // Embla: seconds VÆB listen, gap closed per second, seconds until a new book
+  pencilTime: 7, pencilClosing: 2.2,               // Embla: seconds the magic pencil draws bridges, gap closed per second
+  orderTime: 2.6, orderClosing: 6.5,               // Snæ: seconds everything stands still, gap closed per second
+  vetoEvery: 15                                    // Snæ: seconds until the next veto
+};
+
+// ---------- Sprites: one letter = one pixel ----------
+const INK = '#2a1a2e';
+const PAL = {W:'#fffdf2',w:'#d9cdbb',H:'#b4481e',S:'#ffcf9f',P:'#f08a7a',K:INK,R:'#d8323c',U:'#2f7fb5',A:'#fff3d6',B:'#31456e',O:'#5a2f22',
+  o:'#f59a23',D:'#6d86a6',N:'#5fc0a8',p:'#5b7390',C:'#e8a54a',c:'#c4202f',T:'#c9d3d8',t:'#8b9ba6',V:'#5f6088',v:'#9a9cc4',g:'#3f8a3a',Y:'#ffd23f',y:'#d99516'};
+function sprite(rows, pal = PAL) {
+  const w = Math.max(...rows.map(r => r.length)), h = rows.length;
+  const cv = document.createElement('canvas'); cv.width = w + 2; cv.height = h + 2;
+  const g = cv.getContext('2d'), on = (x, y) => rows[y] && rows[y][x] && rows[y][x] !== '.';
+  g.fillStyle = INK;
+  for (let y = -1; y <= h; y++) for (let x = -1; x <= w; x++)
+    if (!on(x, y) && (on(x-1, y) || on(x+1, y) || on(x, y-1) || on(x, y+1))) g.fillRect(x+1, y+1, 1, 1);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++)
+    if (on(x, y)) { g.fillStyle = pal[rows[y][x]] || '#f0f'; g.fillRect(x+1, y+1, 1, 1); }
+  return cv;
+}
+const ARI = {H:'#2b1c1a',h:'#57382c',S:'#f0b98d',P:'#c9745f',K:INK,J:'#70503f',j:'#4d352d',T:'#1f2622',G:'#9c8b58',B:'#29344b',O:'#ece6da'};
+const BODY = [
+".....HH.HH......","....HHHhHHHH....","...HHhHHHHhHH...","...HHHHhHHHHH...","...HhHHHHSHS....","...HHHSSSSSS....",
+"...HHSSSKSS.....","....HSSSKSSS....","....SSSSSSSSS...","....SSSSSPP.....",".....SSSSS......",
+"...JJJTTTJJ.....","..JJJJGGGJJJ....","..JJjJTTTJJJS...","..SJjJGGGJJ.....","...JJJTTTJJ....."];
+const LEGS = [["....BB..BBB.....","...BB.....BB....","..OO.......OO...","..O............."],
+  [".....BBBB.......","....BBBBB.......","....OO.BB.......","........OO......"],
+  ["....BBBBB.......","..BBB..BB.......","..O....BB.......",".......OOO......"],
+  ["....BBBBBB......","...BB...BBB.....","..OO.....OO.....","................"]];
+const ari = {
+  run: [0, 1, 2].map(i => sprite([...BODY, ...LEGS[i]], ARI)), jump: sprite([...BODY, ...LEGS[3]], ARI),
+  duck: sprite(["....HHhHHHH.....","...HHHHHHhHH....","...HhHSSSSSS....","...HHSSSKSS.....","....SSSSSSSSS...","....SSSSSPP.....","..JJJTTTTJJJ....",".JJJJGGGGJJJS...",".JJjJTTTBBBB....","..OOBB...BOOO..."], ARI)
+};
+// Embla: long straight hair, royal blue dress, silver necklace.
+const EMBLA = {H:'#4a2a20',h:'#6e4433',S:'#f9cdb0',P:'#e0525f',W:'#ffffff',K:INK,J:'#2350d8',j:'#1636a0',N:'#dfe6ee',O:'#e4e9f0'};
+const EMBLA_BODY = [
+"....HHHHHH......","...HHHHhHHHH....","..HHHHHHhHHHH...","..HHhHHHSSSHH...","..HHhHHSSSSSH...","..HHhHSSSSSS....",
+"..HHhHSSKSS.....","..HHhHSSKSSS....","..HHhHSSSSSSS...","..HHhHSSSWWP....","..HHhH.SSSS.....",
+"..HHhHJSSSJ.....","..HHhJJJNJJJ....","..HhJJjJJJJJS...","..SJJjJJJJJ.....","....JJjjjJJ....."];
+const EMBLA_LEGS = [["...JJJJJJJJ.....","...jJSS.SSJ.....","..SS......SS....","..OO.......OO..."],
+  ["....JJJJJJ......","....JjSSJ.......","....OOSS........","......OOO......."],
+  ["...JJJJJJJ......","..SSSJjSS.......","..O....SS.......",".......OOO......"],
+  ["...JJJJJJJJ.....","...SSJjjSSS.....","..OO.....OO.....","................"]];
+const EMBLA_DUCK = ["....HHHHHH......","...HHHHhHHHH....","..HHhHHHSSSHH...","..HHhHSSKSS.....","..HHhHSSKSSS....","..HHhHSSSWWP....","..HhJJJSNJJJ....",".JhJJJJJJJJJS...",".JJjJJJJJSSS....","..OOSS...SOOO..."];
+// Snæ: short dark curls, black glasses, pinstripe shirt and jeans. She has only her left hand (in front, with the watch), so never draw a right hand.
+const SNAE = {H:'#2a1c22',h:'#5b3f45',S:'#f8d3bd',P:'#c96a6e',W:'#e6f3f8',K:'#0f0d14',e:'#2a1a2e',J:'#222c55',j:'#161d3b',i:'#7583b5',B:'#5b84b8',O:'#f0ede6'};
+const SNAE_BODY = [
+".....HH.HHH.....","...HHhHHHhHH....","..HHHHhHHHHHh...","..HhHHHHhHHHH...","..HHHhHHSSHHh...","..HHHHSSSSSHH...",
+"..HhHKKKKKKK....","...HHKWeKWeK....","...HSKWWKWWK....","....SKKKSKKK....","....SSSSPP......",
+"...JJJSSJJ......","..JJiJJiJJJ.....","..JJiJjiJJiSKS..","..JJiJjiJJi.....","...JiJJiJJ......"];
+const SNAE_DUCK = ["....HHhHHHH.....","..HHHHHHhHHH....","..HhHHHHSSHHh...","..HHHHSSSSSH....","..HhHKKKKKKK....","...HSKWeKWeK....","..JJiKKKSKKKJ...",".JJJiJJiJJiJSKS.",".JJjiJJiBBBB....","..OOBB...BOOO..."];
+const reporter = (body, legs, duck, pal) => ({run: [0, 1, 2].map(i => sprite([...body, ...legs[i]], pal)), jump: sprite([...body, ...legs[3]], pal), duck: sprite(duck, pal)});
+// Who chases VÆB. sleeve and skin colour the arm that shows when swimming.
+const CREW = [
+  {id: 'ari', name: 'Ari Páll', call: 'news-man Ari Páll', skill: () => `Breaking news: boost after only ${TUNE.ariPapers} newspapers`, art: ari, sleeve: '#70503f', skin: '#f0b98d'},
+  {id: 'embla', name: 'Embla', call: 'reporter Embla', skill: () => 'Story time: throw her books and VÆB stop to listen', art: reporter(EMBLA_BODY, EMBLA_LEGS, EMBLA_DUCK, EMBLA), sleeve: '#f9cdb0', skin: '#f9cdb0'},
+  {id: 'snae', name: 'Snæ', call: 'reporter Snæ', skill: () => 'Veto: blocks a crash, then recharges', art: reporter(SNAE_BODY, LEGS, SNAE_DUCK, SNAE), sleeve: '#f8d3bd', skin: '#f8d3bd'}
+];
+const is = id => CREW[who].id === id, papersNeeded = () => is('ari') ? TUNE.ariPapers : TUNE.papersForBoost;
+let who = 0;
+try { who = Math.max(0, CREW.findIndex(c => c.id === localStorage.getItem('catch-that-mic-who'))); } catch (e) {}
+const MIC = sprite([
+".bbbbbbbbbbb.",
+"bbbbbWWWbbbbb",
+"bbbbWbbbWbbbb",
+"bbbbWbbbWbbbb",
+"bWbbbWWWbbbWb",
+"bbWWbbWbbWWbb",
+"bbbbWWWWWbbbb",
+"bbWWbbWbbWWbb",
+"bWbbbWWWbbbWb",
+"bbbbWbbbWbbbb",
+"bbbbWbbbWbbbb",
+"bbbbbWWWbbbbb",
+".bbbbbbbbbbb.",
+".....KKK.....",
+".....tKK.....",
+".....tKK....."], {b:'#1f66b5',W:'#fff',K:'#2b2b35',t:'#7f8796'});
+const COAT = ["....SSSSS.......","...LLWMMLLL.....","..LMLLLWLMLL....",".LLMLWLLWMLLL...",".LMMLWLLLMMLS...","LLMLWWLLLLML....","LMMLWLLMLLMLL...","LLMLMLLMLLMML..."];
+const HEADS = [
+["....HHhHHHH.....","...HHHhHHHHH....","...HHHHHhHHHH...","...hHHHSSSSS....","...hHKKKKKKKK...","....SKKKKWWKK...","....SSSKKKWK....","....ESSSSPP....."],
+["................","....HHhHHhH.....","...HHHHHHHHH....","...hHhSSSSSS....","...hhKKKKKKKK...","....SKKKKWWKK...","....SSSKKKWK....","....ESSSSPP....."]];
+const COATPAL = {S:'#ffd0ac',P:'#d98877',K:'#15131c',W:'#ffffff',E:'#eef2f6',L:'#c3ccd6',M:'#7e8998',B:'#26242e',O:'#111016'};
+const DUO = [['#8a5a34','#5f3a20'],['#f3dfa2','#cdb069']].map(([H, h], n) =>
+  [0, 1].map(i => sprite([...HEADS[n], ...COAT, ...LEGS[i]], {...COATPAL, H, h})));
+const pigeon = [sprite(["...DDD......","..oDKDD.....",".ooDDDD.....","...NNND..ppp","..DDDDDDpppp","..DDDpppppp.","..DDDDpppp..","...DDDDDD...","....o.o....."]),
+  sprite(["............","...DDD......","..oDKDD..ppp",".ooNNNDDpppp","..DDDDpppp..","..DDDDppp...","..DDDDDDD...","...DDDDD....","...o...o...."])];
+const crow = [sprite(["....VVV.......","....VvVV......",".....VvVV.....","oVVV.VvVVV..V.","ooVWVVVVVVVVVV","..VVVVVVVVVV.V","....VVVVV....."]),
+  sprite(["..............","oVVV........V.","ooVWVVVVVVVVVV","..VVVvvVVVVV.V","....VvvVVV....",".....VvVV.....",".....VVV......"])];
+const paper = sprite(["WWWWWWWW.","WKKKKKKW.","WWWWWWWWw","WUUUWKKWw","WUUUWWWWw","WUUUWKKWw","WWWWWWWWw",".wwwwwwww"]);
+const cup = sprite(["..W..W...","...W..W..",".........","WWWWWWW..","WOOOOOWW.","WWWWWWW.W","WRRRRRWW.","WWWWWWW..",".wwwww..."]);
+const CAPEPAL = {R:'#e0303a',r:'#9c1c2c',Y:'#ffd23f'};
+const capeS = sprite(["...RRYYRR...","..RRRRRRRR..","..RRrRRrRR..",".RRRrRRrRRR.",".RRrRRRRrRR.","RRRrRRRRrRRR","RRrRRRRRRrRR",".RR.RRRR.RR."], CAPEPAL);
+const cape = [sprite(["..........RRR",".RRR...RRRRRR","RRRRRRRRRRRRr","RRrRRRRRRRRr.",".rr.RRRRRrr..","......rrr...."], CAPEPAL),
+  sprite(["..........RRR",".......RRRRRR","..RRRRRRRRRRr",".RRRRRRRRRrr.","RRRRrrRRrr...","RRr.....r...."], CAPEPAL)];
+const camS = sprite(["...KKKK.....","TTTKKKKTTYY.","TTTTTTTTTTT.","KKKKUUUKKKK.","KKKUUWUUKKK.","KKKUUUUUKKK.","KKKKUUUKKKK.","TTTTTTTTTTT."]);
+const planeS = sprite(["WW..........","WWWWW.......",".WWWWWWW....",".wwwWWWWWWW.","..WWWwwwwWWW","..WWWWw.....","..WW........"]);
+// Embla's children's books, flapping as they fly
+const BOOKPAL = {...PAL, M:'#ff5f9e', m:'#c93a78', G:'#35b89a'};
+const book = [sprite(["MM.......MM","MWWWW.WWWWM","MWYWWWWGGWM","MYYYWWWGGWM","MWYWWWWWWWM","MWWWWWWUUWM",".MMMWWWMMM.","....MMM...."], BOOKPAL), sprite(["...........",".WWWW.WWWW.","MWYWWWWGGWM","MYYYWWWGGWM","MWYWWWWUUWM","MMWWWWWWWMM","..MMMMMMM..","..........."], BOOKPAL)];
+// Embla collects story pages and finds a magic pencil. Snæ collects votes and finds a megaphone.
+const KIT = {...PAL, M:'#ff5f9e', G:'#35b89a', Z:'#5b9bd5', E:'#ff9fb8', L:'#bfe0f7'};
+const page = sprite(["WWWWWWW..","WYYWWWWW.","WYYWWGWWW","WWWWGGGWW","WMWWWGWWW","WWWWWWWWW","WKKKKKKWW","WWWWWWWWW","WKKKKWWWW","WWWWWWWWW"], KIT);
+const vote = sprite(["ZZZZZZZZZ","ZWWWWWWWZ","ZWWWWWgWZ","ZWWWWggWZ","ZWgWggWWZ","ZWgggWWWZ","ZWWgWWWWZ","ZWWWWWWWZ","ZWKKKKKWZ","ZZZZZZZZZ"], KIT);
+const pencil = sprite([".........EE.","........EEEE",".......tTEE.","......YtT...",".....YYyt...","....YYyy....","...YYyy.....","..AYyy......",".AAAy.......",".KAA........","KK.........."], KIT);
+const megaphone = sprite([".........R..",".......WWR..",".....WWWWRR.","RRRWWWWWWRRR","RRRWWWWWWRRR",".RRwwwwwwRR.","..KK.wwwwR..","..KK...wwR..","..KK.....R.."], KIT);
+// Snæ drinks hot chocolate, never coffee: whipped cream, a marshmallow and a blue mug.
+const cocoa = sprite(["...WW.....","..WWWEE...",".WWwWWWW..","WWWWWwWWW.","ZOOOOOOZ..","ZZZZZZZZZZ","ZZWZWZZZ.Z","ZZWWWZZZZZ","ZZZWZZZZ..",".ZZZZZZ..."], KIT);
+const PICS = {paper, cup, cape: capeS, planes: planeS, camera: camS};
+// What each reporter collects and finds, and what it is called.
+const OWN = {
+  ari: {pics: {}, papers: 'Papers', help: 'newspapers', full: 'Breaking news boost!', cols: ['#ffd23f', '#fff', '#2f7fb5']},
+  embla: {pics: {paper: page, planes: book[0], camera: pencil}, papers: 'Pages', help: 'story pages', full: 'New chapter!', cols: ['#ff5f9e', '#ffd23f', '#35b89a', '#fff']},
+  snae: {drink: 'Hot chocolate', pics: {cup: cocoa, paper: vote, camera: megaphone}, papers: 'Votes', help: 'votes', full: 'Motion passed!', cols: ['#5b9bd5', '#ffffff', '#bfe0f7']}
+};
+const own = () => OWN[CREW[who].id];
+const can = [sprite(["..TTT..",".TRRRT.","TRRWRRT","TRWRRRT","TRRRRRT",".TRRRT.","..TTT.."]), sprite(["..TTT..",".TRRRT.","TRRRRRT","TRRRWRT","TRRWRRT",".TRRRT.","..TTT.."])];
+const starBox = sprite(["YYYYYYYYYYYYYY","YyyyyyyyyyyyyO","YyyyyyWWyyyyyO","YyyyyyWWyyyyyO","YyyWWWWWWWWyyO","YyyyWWWWWWyyyO","YyyyWWWWWWyyyO","YyyyWWyyWWyyyO","YyyWWyyyyWWyyO","YyyyyyyyyyyyyO","YOOOOOOOOOOOOO"]);
+const usedBox = sprite(["CCCCCCCCCCCC","COOOOOOOOOOO","COOOOOOOOOOO","COOOOOOOOOOO","COOOOOOOOOOO","COOOOOOOOOOO","OOOOOOOOOOOO"]);
+const pot = sprite(["..R..Y..R...",".RYRYRYRYR..","..RggRggR...","..gggggggg..",".HHHHHHHHHH.",".HPPHHHHHHH.","..HPHHHHHH..","..HHHHHHHH..","...HHHHHH..."]);
+
+const scooter = sprite(["........KK..",".........K..",".........K..","..........K.","..........K.","..........K.","TTTTTTTTTTK.",".KK......KKK",".KK......KKK"], {T:'#1fb5a5', K:'#3a3f47'});
+const rock = sprite(["....WWWW....","..WWWWWWWW..",".WWttTTWWWW.",".ttTTTTTttW.","ttTTtTTTTtt.","tTTTTTtTTTt.","tTtTTTTTTTtt","tttTTTtTTttt"], {...PAL, T:'#6b7480', t:'#474e59', W:'#eef6f9'});
+// The same drawing in other colours, such as a white ptarmigan made from the pigeon.
+function recolour(src, map) {
+  const c = document.createElement('canvas'); c.width = src.width; c.height = src.height; const g = c.getContext('2d'); g.drawImage(src, 0, 0);
+  const d = g.getImageData(0, 0, c.width, c.height), hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), m = Object.entries(map).map(([a, b]) => [hex(a), hex(b)]);
+  for (let i = 0; i < d.data.length; i += 4) for (const [a, b] of m) if (d.data[i] === a[0] && d.data[i+1] === a[1] && d.data[i+2] === a[2]) { [d.data[i], d.data[i+1], d.data[i+2]] = b; break; }
+  g.putImageData(d, 0, 0); return c;
+}
+const ptarmigan = pigeon.map(s => recolour(s, {'#6d86a6':'#f4f7f8', '#5b7390':'#cfdae0', '#5fc0a8':'#d9e3e8', '#f59a23':'#3a3d44'}));
+
+// ---------- Times of day, one per catch ----------
+// Dusk, wet night, grey drizzle, plain dry day. sun: null means it is behind the clouds.
+const SKIES = [
+  {sky:['#5c7d9f','#7b95ad','#a0adb6','#c9bdae','#e0c7a3'],sun:null,far:'#6f8193',mid:'#56616d',win:'#f2cf8a',cloud:'#8b9dae',snowcap:'#95a4b0',sea:'#66798a',glint:'#a9adab',lit:'#b9b9b4',dim:'#8d959b'},
+  {sky:['#191f2b','#202835','#2a323e','#393d45','#514b47'],sun:null,far:'#2c343f',mid:'#252b34',win:'#e9bf74',cloud:'#2b333f',night:1,rain:1,snowcap:'#3a434e',sea:'#212832',glint:'#5b5648',lit:'#6d7175',dim:'#4a5058'},
+  {sky:['#949fa7','#a1aab0','#aeb6ba','#bbc1c3','#c6c9c8'],sun:null,far:'#9aa5ac',mid:'#737d84',win:'#efdcae',cloud:'#a9b2b8',rain:1,snowcap:'#b3bbc0',sea:'#87939b',glint:'#a9b2b7',lit:'#c3c6c5',dim:'#a0a8ac'},
+  {sky:['#86adc7','#99bbd0','#adc9d8','#c0d5de','#d2dfe1'],sun:'#fbf3d8',far:'#8aa3b3',mid:'#6a7f8d',win:'#c9dbe0',cloud:'#e4eaeb',snowcap:'#c4d1d8',sea:'#6b91a8',glint:'#a4bfcb',lit:'#dcdcd5',dim:'#a7b1b6'}
+];
+const $ = id => document.getElementById(id);
+const cv = $('c'), ctx = cv.getContext('2d'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0], clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+let W = 320, H = 180, PX = 64, base = 0;
+function resize() {
+  const w = innerWidth, h = innerHeight, s = Math.min(h / 180, w / 230);
+  W = cv.width = Math.ceil(w / s); H = cv.height = Math.ceil(h / s);
+  PX = Math.round(clamp(W * .2, 42, 84));
+  // The world keeps y=0 at the average roof line; base places it on screen.
+  base = Math.round(H - clamp(H * .28, 50, 130));
+}
+addEventListener('resize', resize); resize();
+
+const mix = (a, b, q) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - q) + parseInt(b.slice(i, i + 2), 16) * q).toString(16).padStart(2, '0')).join('');
+function layer(w, seed, paint) {
+  let s = seed; const c = document.createElement('canvas'); c.width = w; c.height = 130; const g = c.getContext('2d');
+  paint((x, y, w, h, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }, () => (s = (s * 16807) % 2147483647) / 2147483647);
+  return c;
+}
+// A 3x5 pixel alphabet for signs on buildings.
+const GLYPH = {' ':'0000000000', H:'101101111101101', M:'1000111011101011000110001', N:'10011101101110011001', '\u00d6':'111101101101111', A:'010101111101101',B:'110101110101110',E:'111100110100111',F:'111100110100100',I:'111010010010111',J:'001001001101010',L:'100100100100111',G:'011100101101011',R:'110101110101101',S:'011100010001110',T:'111010010010010',U:'101101101101111',V:'101101101101010','Æ':'0111110100111101010010111','Ú':'101101101101111'};
+function sign(put, x, y, text, size, col) {
+  for (const ch of text) { const g = GLYPH[ch], w = g.length / 5; for (let i = 0; i < g.length; i++) if (g[i] === '1') put(x + i % w * size, y + (i / w | 0) * size, size, size, col); if (ch === 'Ú') put(x + size, y - size * 2, size * 1.5, size, col); if (ch === 'Ö') { put(x, y - size * 1.5, size, size, col); put(x + size * 2, y - size * 1.5, size, size, col); } x += (w + 1) * size; }
+}
+// The RUV emblem, drawn straight on the building like the lit sign at Efstaleiti.
+const EMBLEM = ["....WWWWWWW....","...WW.....WW...","...W.......W...","W..WW.....WW..W","WW..WWWWWWW..WW",".WWW..WWW..WWW.","W..WWW.W.WWW..W","WWWWWWWWWWWWWWW","W..WWW.W.WWW..W",".WWW..WWW..WWW.","WW..WWWWWWW..WW","W..WW.....WW..W","...W.......W...","...WW.....WW...","....WWWWWWW...."];
+const emblem = (put, x, y, col) => EMBLEM.forEach((row, j) => [...row].forEach((c, i) => { if (c === 'W') put(x + i, y + j, 1, 1, col); }));
+// Mount Esja: a long, flat-topped ridge with gullies and snow. The sines repeat every 640px, so it tiles.
+const esja = k => layer(640, 5, box => {
+  const a = Math.PI * 2 / 640;
+  for (let x = 0; x < 640; x++) {
+    const top = 72 + Math.sin(x * a) * 15 + Math.max(-7, Math.min(7, Math.sin(x * a * 3 + 1) * 12)) + Math.sin(x * a * 11) * 2, gully = Math.abs(Math.sin(x * a * 19 + Math.sin(x * a * 4) * 2));
+    box(x, 130 - top, 1, top, gully > .82 ? mix(k.far, k.mid, .3) : k.far);
+    if (Math.sin(x * a * 43 + Math.sin(x * a * 7) * 3) > .1) box(x, 131 - top + (x * 7 % 3), 1, 1 + gully * 4 + x * 5 % 3, k.snowcap);
+  }
+});
+function crane(box, k, x, top, dir) {
+  const c = mix('#d2a63c', k.far, k.night ? .6 : .35), dark = mix(k.dim, k.mid, .5), jib = dir > 0 ? x - 14 : x - 44;
+  for (let y = top; y < 130; y += 4) { box(x, y, 1, 4, c); box(x + 4, y, 1, 4, c); box(x + 1 + (y / 4 | 0) % 2 * 2, y, 1, 4, c); box(x, y, 5, 1, c); }
+  box(jib, top, 63, 1, c); box(jib, top - 3, 63, 1, c); for (let i = 0; i < 63; i += 4) box(jib + i, top - 3, 1, 3, c);
+  box(x + 2, top - 10, 1, 8, c); box(dir > 0 ? x - 14 : x + 12, top, 7, 6, dark); box(x + dir * 30, top, 1, 22, dark); box(x + dir * 30 - 2, top + 22, 5, 3, dark);
+  if (k.night) box(x + 2, top - 11, 1, 1, '#ff5a4a');
+}
+function perlan(box, k, r, px) {
+  // Perlan: a glass dome on fat hot-water tanks, on the wooded hill Oskjuhlid.
+  const dark = mix(k.dim, k.mid, .5), green = mix('#4d6350', k.mid, .45), green2 = mix('#3c5143', k.mid, .45);
+  const tree = (x, y, h, c) => { for (let q = 0; q < h; q++) { const w = 1 + (q % 5) * .5 + q * .28; box(x - w, y + q, w * 2, 1, c); } };
+  for (let i = -78; i < 78; i++) { const h = Math.cos(i / 78 * Math.PI / 2) * 24; box(px + i, 112 - h, 1, 60, green2); }
+  for (let i = 0; i < 20; i++) { const d = i * 8 - 76; tree(px + d, 98 - Math.cos(d / 78 * Math.PI / 2) * 22 - r() * 4, 20, i % 2 ? green : green2); }
+  // One round tank: light on the left, shade on the right, a domed lid and two seams.
+  const tank = (x, y, w, back) => { for (let c = 0; c < w; c++) { const q = c / (w - 1), e = Math.sqrt(1 - (q * 2 - 1) ** 2) * 3; box(x + c, y - e, 1, 96 - y + e, mix(mix(k.lit, k.dim, Math.min(1, Math.abs(q - .3) * 1.5)), k.mid, back ? .45 : .05)); } if (!back) for (const l of [9, 20]) box(x, y + l, w, 1, k.dim); };
+  for (const x of [-26, -7, 12]) tank(px + x, 59, 15, true);
+  for (const x of [-36, -11, 14]) tank(px + x, 61, 22, false);
+  for (let y = 0; y <= 23; y++) {
+    const w = Math.sqrt(1 - (y / 24) ** 2) * 27;
+    for (let x = -Math.round(w); x < w; x++) {
+      const u = Math.asin(Math.max(-1, Math.min(1, x / w))) / Math.PI * 9, rib = Math.abs(u - Math.round(u)) < .13 || y % 6 === 0;
+      const pane = k.night ? ((Math.round(u) + (y / 6 | 0)) % 3 ? '#a98f62' : '#7f6f55') : mix(x < -w * .2 ? '#a9e0ee' : x < w * .4 ? '#6fb9d2' : '#3f86a6', k.dim, .5);
+      box(px + x, 54 - y, 1, 1, rib ? (k.night ? '#5a5f70' : mix('#38708c', k.mid, .2)) : pane);
+    }
+  }
+  box(px - 32, 55, 64, 4, k.lit); box(px - 32, 58, 64, 1, dark); for (let x = -31; x < 32; x += 3) box(px + x, 52, 1, 3, dark); box(px - 32, 52, 64, 1, dark);
+  box(px - 2, 28, 4, 3, k.lit); box(px, 21, 1, 7, dark);
+  for (let i = 0; i < 17; i++) { const d = i * 9 - 72; tree(px + d + r() * 3, 101 - Math.cos(d / 78 * Math.PI / 2) * 16 - r() * 3, 18, i % 2 ? green2 : green); }
+}
+// Landmarks, faded by haze and half hidden by the town: Hallgrimskirkja, Harpa and building cranes.
+const landmarks = (k, n) => layer(900, 31 + n, (box, r) => {
+  const cx = 150, dark = mix(k.dim, k.mid, .5);
+  box(cx - 9, 36, 18, 94, k.lit); box(cx + 4, 36, 5, 94, k.dim); box(cx - 5, 36, 1, 94, k.dim); box(cx, 36, 1, 94, k.dim);
+  for (let i = 0; i < 24; i++) { const w = Math.max(1, 9 - i * .36); box(cx - w, 36 - i, w * 2, 1, k.lit); box(cx + w * .4, 36 - i, w * .6, 1, k.dim); }
+  box(cx - 1, 4, 2, 9, dark); box(cx - 3, 6, 6, 2, dark);
+  box(cx - 4, 27, 8, 6, dark); box(cx - 3, 28, 6, 4, k.win); for (const x of [-7, -2, 2]) box(cx + x, 44, 2, 12, dark);
+  for (let i = 0; i < 15; i++) { const h = 12 + 60 * Math.exp(-i * .17), y = 118 - h; for (const d of [-1, 1]) { const x = d < 0 ? cx - 12 - i * 3 : cx + 9 + i * 3; box(x, y, 3, 130 - y, k.lit); box(x + 2, y, 1, 130 - y, k.dim); } }
+  const glass = [.35, .45, .55, .65, .75].map(q => mix(k.night ? '#3f6f8f' : '#6f9db3', k.mid, q)).concat(k.night ? mix(k.win, k.mid, .4) : k.dim);
+  for (let x = 0; x < 92; x += 5) { const y = 62 + x * .16 - (x > 54 ? 10 : 0); box(430 + x, y, 5, 130 - y, dark); for (let c = y + 1, i = 0; c < 130; c += 5, i++) box(430 + x + (i % 2), c, 4, 4, glass[r() * glass.length | 0]); }
+  crane(box, k, 318, 26, 1); crane(box, k, 345, 44, -1); crane(box, k, 610, 34, 1);
+});
+const IRON = ['#d8d4c8', '#bdbab2', '#c9bc9e', '#a39d92', '#8d979c', '#9c5148', '#5b7488', '#d8d4c8'];
+const town = (k, seed, o = {}) => layer(640, seed, (box, r) => {
+  for (let x = 0; x < 640;) {
+    const block = r() < (o.block ?? .68), w = Math.min(640 - x, (block ? 30 : 20) + r() * 26 | 0), h = (block ? 34 : 26) + r() * (o.rise ?? 26) | 0, y = 130 - h, wall = mix(k.mid, (o.cols || IRON)[r() * 8 | 0], (k.night ? .14 : .3) * (o.tint || 1)), edge = mix(wall, k.mid, .5);
+    box(x, y, w, h, wall); box(x + w - 2, y, 2, h, edge);
+    if (block) { box(x - 1, y, w + 1, 2, edge); if (r() < .5) box(x + w * .3, y - 5, 9, 5, edge); if (r() < .4) box(x + w * .7, y - 11, 1, 11, edge); }
+    else if (o.roofs) { const c = mix(k.mid, o.roofs[r() * o.roofs.length | 0], k.night ? .3 : .7), g = 8; for (let i = 0; i < g; i++) box(x - 1 + i * .9, y - i - 1, w + 1 - i * 1.8, 1, c); box(x + w * .6, y - g - 4, 4, 6, mix(k.mid, '#e8e6e0', k.night ? .3 : .75)); }
+    else { const g = Math.min(9, w >> 1); for (let i = 0; i < g; i++) box(x + i * w / 2 / g, y - i - 1, w - i * w / g, 1, i > g - 3 ? edge : wall); box(x + w - 8, y - g - 1, 3, g, edge); }
+    for (let wy = y + 6; wy < 126; wy += 9) for (let wx = x + 4; wx < x + w - 6; wx += block ? 8 : 9) box(wx, wy, block ? 5 : 4, 4, r() < (k.night ? .3 : .16) ? k.win : mix(k.mid, '#1d2730', .3));
+    x += w + (r() < .2 ? 3 : 0);
+  }
+});
+
+// Vesturbaer: low Reykjanes hills with the cone of Keilir, the lighthouse and long rows of workers' flats.
+const reykjanes = k => layer(640, 5, box => {
+  const a = Math.PI * 2 / 640;
+  for (let x = 0; x < 640; x++) { const h = 42 + Math.sin(x * a * 2) * 5 + Math.sin(x * a * 5 + 1) * 3, cone = 72 - Math.abs(x - 400) * 1.05, top = Math.max(h, Math.min(cone, 69)); box(x, 130 - top, 1, top, x > 400 && cone > h ? mix(k.far, k.mid, .3) : k.far); if (cone > 58) box(x, 130 - top, 1, (cone - 56) * .6, k.snowcap); }
+});
+const westside = (k, n) => layer(900, 41 + n, (box, r) => {
+  const tone = (c, q = .22) => mix(c, k.mid, k.night ? q + .34 : q), dark = tone('#23272c'), white = tone('#eceae4'), glow = (q = .15) => r() < (k.night ? q + .3 : q) ? k.win : tone('#2b343c');
+  // --- the old harbour ---
+  for (let x = 150; x < 246; x++) { const top = 44 + (x - 150) * .05, slant = x > 230 ? (x - 230) * 1.2 : 0; box(x, top, 1, Math.max(0, 22 - slant), tone('#33424a')); }
+  for (let y = 46; y < 65; y += 4) for (let x = 152; x < 232; x += 4) if (r() < .55) box(x + y / 4 % 2 * 2, y, 3, 3, r() < (k.night ? .4 : .12) ? tone('#d89a4a') : tone(r() < .5 ? '#4b6b76' : '#3c545e')); // Harpa
+  // coastguard ship with its tricolour stripe
+  const grey = tone('#7f8a93'), grey2 = tone('#69747d'); for (let i = 0; i < 11; i++) box(20 + i * 1.6, 62 + i, 118 - i * 2.4, 1, i > 8 ? dark : grey);
+  box(62, 52, 44, 10, grey2); box(70, 45, 24, 7, grey); box(72, 47, 20, 2, dark); box(80, 34, 3, 11, grey2); box(76, 38, 11, 1, grey2); box(112, 56, 10, 6, grey2); box(34, 58, 8, 4, grey2);
+  ['#2f5fa8', '#eeeeee', '#c8323a'].forEach((c, q) => { for (let i = 0; i < 9; i++) box(46 + q * 3 + i * .5, 62 + i, 3, 1, tone(c, .1)); });
+  // warehouse on the quay
+  box(290, 54, 118, 24, tone('#d9d0b8')); for (let i = 0; i < 6; i++) box(287 + i, 54 - i, 124 - i * 2, 1, tone('#8a5a48')); for (let x = 298; x < 400; x += 24) { box(x, 62, 12, 12, tone('#4a6a78')); box(x + 15, 58, 5, 4, dark); }
+  for (const x of [268, 278, 424]) { box(x, 28, 1, 46, tone('#8b9095')); box(x - 3, 27, 7, 2, tone('#8b9095')); }
+  // boats: [x, waterline, length, hull, stripe]
+  const boat = (x, y, w, hull, trim, tall) => {
+    const h = Math.max(5, w * .2 | 0); for (let i = 0; i < h; i++) box(x + i * .7, y - h + i, w - i * 1.1, 1, i === 0 ? tone(trim) : tone(hull)); box(x + w - 4, y - h - 2, 4, 2, tone(hull));
+    const cx = x + w * .22, cw = w * .4, ch = tall ? 13 : 8; box(cx, y - h - ch, cw, ch, white); box(cx - 1, y - h - ch, cw + 3, 1, tone(trim)); for (let q = cx + 2; q < cx + cw - 3; q += 5) { box(q, y - h - ch + 3, 3, 3, glow(.2)); if (tall) box(q, y - h - 5, 3, 3, glow(.2)); }
+    box(cx + cw * .6, y - h - ch - 12, 1, 12, tone('#8b9095')); box(cx + cw * .6 - 3, y - h - ch - 8, 7, 1, tone('#8b9095')); box(x + 3, y - h - 3, 3, 3, tone('#e2552f'));
+    for (let i = 0; i < 5; i++) box(x + 3 + i * 2, y + 1 + i, w - 8 - i * 4, 1, mix(tone(i < 2 ? hull : '#eceae4'), k.sea, .6));
+  };
+  boat(206, 72, 60, '#22466e', '#eceae4', true); boat(130, 77, 44, '#eceae4', '#2f6fb0', false); boat(262, 80, 70, '#eceae4', '#2f7f9c', true); boat(4, 80, 40, '#a83a34', '#eceae4', false); boat(70, 82, 48, '#eceae4', '#c8323a', false); boat(182, 84, 40, '#2a8aa0', '#eceae4', false); boat(344, 82, 46, '#d3bd94', '#a83a34', false);
+  // the green harbour houses
+  for (const x of [432, 466, 500]) { for (let q = 0; q < 34; q++) { const g = Math.min(q, 33 - q) * .45; box(x + q, 62 - g, 1, 70, tone('#1f9384', .12)); box(x + q, 61 - g, 1, 2, tone('#e4e8ea')); } box(x + 6, 68, 7, 6, glow(.4)); box(x + 20, 68, 7, 6, glow(.4)); box(x + 14, 57, 6, 3, white); }
+  // --- Verkamannabustadir: charcoal walls, red roofs, white windows and chimneys ---
+  for (const [x, w] of [[556, 150], [728, 160]]) {
+    box(x, 72, w, 60, tone('#3b3d42', .14)); for (let i = 0; i < 10; i++) box(x - 2 + i * .8, 72 - i, w + 4 - i * 1.6, 1, tone(i > 8 ? '#e0574d' : '#c23a35', .14));
+    for (let c = x + 18; c < x + w - 8; c += 44) { box(c, 55, 7, 9, white); box(c - 1, 54, 9, 2, tone('#a9a7a0')); }
+    for (let y = 76; y < 126; y += 12) for (let c = x + 5, i = 0; c < x + w - 8; c += i % 2 ? 9 : 12, i++) { const ww = i % 2 ? 4 : 6; box(c - 1, y - 1, ww + 2, 8, white); box(c, y, ww, 6, glow(.12)); }
+  }
+  for (let i = 0; i < 16; i++) { const x = 535 + r() * 360, h = 8 + r() * 8, c = tone('#5c7048', .35); for (let q = -6; q < 7; q++) box(x + q, 104 - h + q * q * .2, 1, 20, c); }
+});
+// Utvarpshusid at Efstaleiti, drawn once per run: white panel bands over recessed amber windows, a low wide base, the roof hut with aerials, and two big dishes.
+const broadcast = k => layer(280, 51, (box, r) => {
+  const tone = (c, q = .16) => mix(c, k.mid, k.night ? q + .34 : q), white = tone('#e9e8e4'), seam = tone('#c3c3c1'), under = tone('#5a5653', .3), dark = tone('#2a2422', .15), amber = ['#e79a3c', '#c9772b', '#f3b95c'], bx = 4;
+  const band = (x, y, w, h) => { box(x, y, w, h, white); box(x, y + h - 1, w, 1, seam); box(x, y + (h >> 1), w, 1, seam); for (let c = x + 13; c < x + w - 3; c += 15) box(c, y, 1, h, seam); box(x + w - 1, y, 1, h, seam); };
+  const glass = (x, y, w, h) => { box(x, y, w, h, dark); for (let c = x + 1; c < x + w - 4; c += 5) if (r() < .62) box(c, y + 2, 4, h - 2, mix(amber[r() * 3 | 0], '#2a2422', r() * .45)); box(x, y, w, 1, under); };
+  // rear hall and dishes
+  box(bx + 176, 57, 76, 12, tone('#dddcd8')); box(bx + 172, 53, 84, 4, tone('#5b6067'));
+  for (const x of [bx + 188, bx + 236]) for (let i = -8; i <= 8; i++) { const h = Math.sqrt(64 - i * i); box(x + i, 53 - h, 1, h, i > 3 ? seam : white); }
+  // office floors on columns
+  box(bx + 72, 12, 38, 11, tone('#dcdbd6')); box(bx + 72, 12, 38, 1, seam); box(bx + 86, 16, 6, 7, seam);
+  for (const [x, h] of [[66, 9], [76, 13], [82, 7], [100, 12], [106, 8], [114, 6]]) box(bx + x, 12 - Math.min(h, 11), 1, h, tone('#8d9396'));
+  band(bx + 26, 22, 136, 10); glass(bx + 30, 32, 129, 8); band(bx + 26, 40, 136, 8); glass(bx + 30, 48, 129, 7); band(bx + 26, 55, 136, 8);
+  box(bx + 34, 63, 122, 4, under); for (let c = bx + 40; c < bx + 156; c += 28) box(c, 63, 4, 4, white);
+  // wide base with the sign
+  band(bx, 67, 268, 16); glass(bx + 4, 83, 260, 9); for (let c = bx + 20; c < bx + 260; c += 48) box(c, 83, 4, 9, white); box(bx, 92, 268, 40, tone('#5b6358', .3));
+  const lit = k.night ? '#a9dcff' : '#4f9fdc'; emblem(box, bx + 97, 67, lit); sign(box, bx + 115, 72, 'R\u00daV', 2, lit);
+});
+// The rest of the neighbourhood: Perlan on its hill, charcoal flats, white blocks and towers.
+const efstaleiti = (k, n) => layer(900, 71 + n, (box, r) => {
+  const tone = (c, q = .16) => mix(c, k.mid, k.night ? q + .34 : q);
+  perlan(box, k, r, 572);
+  // neighbours: charcoal flats with sedum roofs, white blocks and the towers further off
+  const flat = (x, y, w, c) => { box(x, y, w, 130 - y, tone(c, .3)); box(x - 1, y - 2, w + 2, 2, tone('#8a7650', .3)); for (let fy = y + 4; fy < 126; fy += 9) for (let q = x + 3; q < x + w - 6; q += 9) { box(q, fy, 6, 5, r() < (k.night ? .45 : .2) ? k.win : tone('#1f262b', .3)); if (r() < .3) box(q - 1, fy + 5, 8, 1, tone('#9aa0a3', .3)); } if (r() < .7) box(x + w - 9, y + 3, 4, 60, tone('#7a4a38', .3)); };
+  for (const [x, y, w, c] of [[346, 68, 44, '#3a4146'], [394, 74, 52, '#56616a'], [450, 64, 36, '#33393e'], [662, 40, 40, '#dcd6c8'], [706, 46, 36, '#c9bfb0'], [746, 72, 40, '#e2e1dc'], [790, 68, 46, '#3a4146'], [842, 74, 48, '#56616a']]) flat(x, y, w, c);
+});
+// Hedges, trees, lamp posts and parked cars along the path.
+const roadside = (k, seed) => layer(640, seed, (box, r) => {
+  const tone = (c, q = .12) => mix(c, k.mid, k.night ? q + .42 : q), leaf = ['#4f6447', '#5d7350', '#44573f'];
+  box(0, 84, 640, 46, tone('#66794f'));
+  for (let x = 0; x < 640;) {
+    const w = 30 + r() * 60 | 0, q = r();
+    if (q < .45) for (let i = 0; i < w && x + i < 640; i++) { const h = 8 + (i * 7 % 3) + Math.sin(i * .4) * 1.5; box(x + i, 84 - h, 1, h, tone(leaf[i * 5 % 7 < 3 ? 0 : 1])); box(x + i, 84 - h, 1, 1, tone('#74895f')); }
+    else if (q < .7 && x + 34 < 640) { const c = tone(['#a83c38', '#e2e3e1', '#34527a', '#4a4f55'][r() * 4 | 0]); box(x + 3, 77, 26, 6, c); box(x + 8, 72, 15, 5, c); box(x + 10, 73, 5, 4, tone('#26323b')); box(x + 16, 73, 5, 4, tone('#26323b')); for (const d of [6, 21]) box(x + d, 81, 5, 4, tone('#17191c')); box(x + 28, 78, 1, 2, k.night ? '#ffe9a8' : tone('#f0e2b0')); }
+    else if (x + 20 < 640) { box(x + 9, 70, 2, 14, tone('#5b4636')); for (let i = -8; i < 9; i++) { const h = Math.sqrt(81 - i * i); box(x + 10 + i, 62 - h, 1, h * 1.8, tone(leaf[(i + 9) % 3])); } }
+    x += w + 6;
+  }
+  for (let x = 40; x < 640; x += 160) { box(x, 44, 1, 40, tone('#8f959a')); box(x - 3, 42, 7, 3, k.night ? '#ffe9b0' : tone('#e6e6e0')); }
+});
+// The glacier: sharp peaks, then broken ice along the lagoon.
+const wave = (x, n, p = 0) => Math.abs((((x * n / 640 + p) % 1) + 1) % 1 * 2 - 1);
+const peaks = k => layer(640, 5, box => {
+  const f = x => 50 + 32 * wave(x, 3) + 16 * wave(x, 7, .3) + 6 * wave(x, 19, .1);
+  for (let x = 0; x < 640; x++) { const h = f(x), sun = f(x + 1) > h, rockc = sun ? k.far : mix(k.far, '#0a1420', .3); box(x, 130 - h, 1, h, rockc); box(x, 130 - h, 1, Math.max(0, h - 62 + 9 * wave(x, 47)), sun ? k.snowcap : mix(k.snowcap, k.far, .45)); }
+});
+const icefall = (k, n) => layer(900, 61 + n, (box, r) => {
+  for (let x = 0; x < 900;) {
+    const w = 26 + r() * 60 | 0, h = 28 + r() * 26, lean = r() * .4 - .2;
+    if (r() < .7) for (let i = 0; i < w; i++) { const q = i / w, e = h * Math.min(1, Math.min(q, 1 - q) * 5) * (1 + lean * (q - .5)) + (i * 7 % 3), c = q < .55 ? k.lit : k.dim; box(x + i, 122 - e, 1, e + 8, c); box(x + i, 122 - e, 1, 2, k.snowcap); if (i % 9 === 4) box(x + i, 128 - e, 1, e * .6, k.dim); }
+    x += w + r() * 30 | 0;
+  }
+});
+const drifts = (k, seed) => layer(640, seed, box => {
+  for (let x = 0; x < 640; x++) { const h = 34 + 12 * wave(x, 5, .2) + 7 * wave(x, 13) + 3 * wave(x, 31, .4), y = 130 - h; box(x, y, 1, h, k.mid); box(x, y, 1, 3, k.snowcap); if (wave(x, 13) > .55) box(x, y + 3, 1, 14 * wave(x, 13), mix(k.mid, k.dim, .4)); if (x % 53 < 2) box(x, y + 6, 1, h, mix(k.mid, '#0d1c2c', .35)); }
+});
+
+// ---------- State ----------
+let mode = 'title', t = 0, level = 0, score = 0, gap = TUNE.startGap, cam = 0, shake = 0, thiefX = 0, throwIn = 7, modeT = 0, catches = 0, best = 0, dist = 0, bonus = 0;
+let roofs = [], obs = [], plats = [], mobs = [], items = [], bits = [], shots = [], spans = [], freeze = 0, tale = 0, order = 0, dizzy = 0, flash = 0, bag = [], squeeze = 0;
+let p = {};
+try { best = +localStorage.getItem('catch-that-mic-best') || 0; } catch (e) {}
+const key = {jump: false, down: false};
+const speed = () => Math.min(TUNE.speedMax, TUNE.speed + level * TUNE.speedPerLevel) * (p.rush > 0 ? 1.2 : 1) * (p.hurt > .75 ? .55 : 1) * (p.swim ? TUNE.swim : 1);
+
+function reset() {
+  roofs = []; obs = []; plats = []; mobs = []; items = []; bits = []; shots = []; bag = []; spans = []; freeze = tale = order = dizzy = flash = squeeze = 0;
+  t = level = score = catches = dist = bonus = 0; gap = TUNE.startGap; throwIn = 7;
+  p = {x: 0, y: 0, vy: 0, ground: true, coyote: 0, buffer: 0, hurt: 0, rush: 0, duck: false, air: 1, papers: 0, cape: 0, planes: is('embla') ? 1 : 0, swim: false, veto: 0, ring: 0, pencil: 0, next: TUNE.bookEvery};
+  addRoof(-120, 560, 0); arc(150, -8, 5, 0); arc(290, -10, 5, 22);
+  fillWorld(); thiefX = p.x + lead();
+}
+const TRAIL = 19; // the second singer runs this far behind the leader
+const lead = () => 38 + gap / 100 * (W - PX - 26);
+
+// ---------- Level generator ----------
+// Walls: [colour, shade, iron?]. Mostly painted or pebble-dashed concrete, a few old corrugated-iron houses.
+const FACADES = [['#d6d2c6','#bfbaac'],['#b4b2ab','#9b9992'],['#c7ba9c','#ada083'],['#a19b90','#89837a'],['#96a0a4','#7e888d'],['#e0ddd4','#c6c2b7'],['#99504a','#7f403c',1],['#5a7489','#49606f',1],['#6a8073','#576a5f',1]];
+const ROOFS = [['#5d6166','#8b9094','#494d52'],['#6b4a46','#94706a','#543937'],['#4a5550','#748079','#3a433f']];
+const gull = pigeon.map(s => recolour(s, {'#6d86a6':'#f6f7f8', '#5b7390':'#a4afb8', '#5fc0a8':'#e4e9ec'}));
+const HARBOUR = ['#1f9384','#187568','harbour'], LAUG = ['#eceae4','#cfcdc6','laug'], FLATS = ['#404247','#33353a','flats'];
+// A row of small corrugated-iron houses, each with its own wall and roof: [wall, wall groove, roof, roof groove].
+const ROW = ['#a8483f','#8a3933','row'], ROW_W = 84, HOUSES = [ // the last value: 1 for corrugated iron, 0 for painted concrete
+  ['#a53a45','#8a2d38','#4b5157','#3a3f45',0], ['#2f6fcb','#265cab','#5d6b76','#4c5862',0], ['#e3ae22','#c29219','#2c2f36','#1f2227',1], ['#eceae4','#cfcdc6','#c4222b','#9c1a22',0], ['#1f3f38','#17312b','#b8323a','#952630',1],
+  ['#a9a9a5','#92928e','#e3e6e8','#c3c8cb',0], ['#8e1f2c','#731723','#b8323a','#952630',1], ['#d9a35f','#bf8a49','#c4222b','#9c1a22',0], ['#25508a','#1d4172','#4f7f9a','#3e667d',1], ['#eceae4','#cfcdc6','#3f454c','#30353b',1]];
+const EVENING = {...SKIES[0], sky:['#8390b3','#a0a4c1','#c2b4c6','#ecc0b0','#f3a18f'], cloud:'#8d92ae', far:'#77809a', mid:'#565d72', snowcap:'#9ba2b6', sea:'#8c86a3', glint:'#f3bdb0'};
+const STREET = ['path', 'grass', 'pave'].map(g => ['#6b5443', '#5a4638', g]);
+const inland = k => ({...k, sea: mix(k.mid, '#4d6350', .3), glint: null});
+const ICE = {sun:null, night:1, stars:1, win:'#ffd98a', cloud:'#1a2c42', far:'#2b3a4d', mid:'#55758d', snowcap:'#a4bccb', sea:'#13263a', glint:'#4c8f86', lit:'#7fa5ba', dim:'#4a6b83'};
+// Each map: four scenes (one per catch), background painters, buildings to run on, and its own obstacles.
+const MAPS = [
+  {id:'downtown', name:'Downtown', msg:'VÆB have the RÚV mic! Chase them through downtown Reykjavík, {who}!',
+   skies: SKIES, far: esja, mark: landmarks, near: town, walls: FACADES, roofs: ROOFS, small: pot, tall: 'chimney', birds: pigeon},
+  {id:'vesturbaer', name:'Vesturbær', msg:'VÆB are running from the old harbour through Vesturbær with the RÚV mic! Get them, {who}!',
+   skies: [EVENING, {...SKIES[2]}, {...SKIES[3]}, {...SKIES[1]}], far: reykjanes, mark: westside, near: (k, n) => town(k, n, {block: .12, rise: 14, tint: 2.3, roofs: ['#c4222b','#c4222b','#4b5157','#d9702c','#5d6b76'], cols: ['#a53a45','#2f6fcb','#e3ae22','#1f3f38','#eceae4','#a9a9a5','#d9a35f','#eceae4']}),
+   first: HARBOUR, walls: [LAUG, HARBOUR, FLATS, ROW, [...ROW]], roofs: [['#7a4038','#a96a5f','#60302a'],['#5d6166','#8b9094','#494d52'],['#3f5a4c','#6d8b7b','#30463b']], small: pot, tall: 'chimney', birds: gull},
+  {id:'ruv', name:'RÚV', msg:'VÆB just ran out of Efstaleiti with the RÚV mic! Stop them, {who}!',
+   skies: SKIES.map(inland), far: esja, one: broadcast, mark: efstaleiti, near: roadside,
+   first: STREET[0], walls: STREET, roofs: ROOFS, fall: 'Mind the roadworks!', street: 1, small: scooter, tall: 'vent', birds: pigeon},
+  {id:'glacier', name:'Glacier', msg:'VÆB fled onto the glacier with the RÚV mic! Chase them under the northern lights, {who}!', fall: 'Crevasse!',
+   skies: [
+    {...ICE, sky:['#0a1322','#0f1b2e','#14263c','#1b334a','#26455a'], aurora:['#62e59c','#2fae96']},
+    {...ICE, sky:['#0d1226','#131a33','#1a2541','#23324f','#30455f'], aurora:['#58dca6','#a86ad0']},
+    {...ICE, sky:['#101a29','#172436','#1f3044','#293e52','#354d60'], aurora:['#5fd694','#3d9fae'], snow:1, stars:0},
+    {...ICE, sky:['#1b2f4c','#2a4463','#456079','#7d8390','#c09a8c'], aurora:['#8fe3b4','#6fb8b4'], far:'#3c4a5f', mid:'#7290a6', snowcap:'#c9d3da', sea:'#38526a', glint:'#c9a89a'}],
+   far: peaks, mark: icefall, near: drifts, walls: [['#8fb9cd','#6796b0','ice']], roofs: ROOFS, small: rock, tall: 'ice', birds: ptarmigan}
+];
+let map = 0;
+const brief = () => MAPS[map].msg.replace('{who}', CREW[who].call);
+try { map = Math.max(0, MAPS.findIndex(m => m.id === localStorage.getItem('catch-that-mic-map'))); } catch (e) {}
+// Backgrounds are painted once, the first time a map is opened.
+function scene() {
+  const M = MAPS[map]; if (!M.ready) { M.skies = M.skies.map(k => ({...k})); M.skies.forEach((k, i) => { k.farC = M.far(k); k.markC = M.mark(k, i); k.midC = M.near(k, 991 + i * 7); if (M.one) k.oneC = M.one(k); }); M.ready = true; }
+  return M.skies[level % M.skies.length];
+}
+function addRoof(x, w, y) {
+  const M = MAPS[map], prev = roofs[roofs.length - 1], fresh = M.walls.filter(f => !prev || f !== prev.f);
+  const f = !prev && M.first || pick(fresh.length ? fresh : M.walls), pool = f[2] === 'laug';
+  x = Math.round(x); w = Math.round(pool ? clamp(w, 290, 340) : w);
+  roofs.push({x, w, y: Math.round(y), f, top: pick(M.roofs), s: Math.random() * 99 | 0, pool: pool && {a: x + 46, b: x + w - 46}});
+}
+function arc(x, y, n, h) { for (let i = 0; i < n; i++) items.push({k: 'paper', x: x + i * 14, y: y - Math.sin(i / (n - 1) * Math.PI) * h}); }
+function fillWorld() {
+  let last = roofs[roofs.length - 1];
+  while (last.x + last.w < p.x + W + 420) {
+    const v = Math.min(TUNE.speedMax, TUNE.speed + level * TUNE.speedPerLevel);
+    const hole = v * rnd(.26, .4 + Math.min(.12, level * .03)), y = clamp(last.y + pick([-16, -8, 0, 8, 16]), -24, 16);
+    const x = last.x + last.w + hole, w = v * rnd(2.4, 4.6);
+    if (Math.random() < .6) arc(x - hole / 2 - 28, Math.min(y, last.y) - 24, 5, 16);
+    addRoof(x, w, y); last = roofs[roofs.length - 1];
+    if (last.pool) { // swimming: papers floating on the water and one power-up
+      for (let i = 0; i < 6; i++) items.push({k: 'paper', x: last.pool.a + 40 + i * 24, y: last.y + 1}); if (Math.random() < .5) items.push({k: nextPower(), x: last.pool.b - 26, y: last.y - 4}); continue;
+    }
+    for (let sx = last.x + v * .65; sx < last.x + last.w - v * .5; sx += v * rnd(1.05, 1.5) * Math.max(.86, 1 - level * .03)) slot(sx, last, v);
+  }
+}
+// Power-ups come from a shuffled bag, so each kind turns up regularly.
+function nextPower() {
+  if (!bag.length) bag = ['cup', 'cape', 'planes', 'camera'].sort(() => Math.random() - .5);
+  return bag.pop();
+}
+function slot(x, r, v) {
+  const kinds = ['pot', 'chimney', 'pigeon', 'pigeon', 'plank', 'box', 'power', 'power'];
+  if (level > 0 || dist > 90) kinds.push('crow');
+  if (level > 1) kinds.push('crow', 'chimney', 'pigeon');
+  const k = pick(kinds), y = r.y;
+  if (k === 'pot') { obs.push({k, x: x - 5, w: 10, h: 10, y}); if (Math.random() < .5) arc(x - 28, y - 26, 5, 14); }
+  if (k === 'chimney') { const h = pick([16, 20, 24]); obs.push({k, x: x - 8, w: 16, h, y}); if (Math.random() < .5) arc(x - 28, y - h - 14, 5, 14); }
+  if (k === 'pigeon') { mobs.push({k, x, y, vx: -14, r, w: 10, h: 9}); if (level > 1 && Math.random() < .4) mobs.push({k, x: x + 20, y, vx: -14, r, w: 10, h: 9}); }
+  if (k === 'crow') mobs.push({k, x, y: y - 13, vx: -26, w: 12, h: 8, r});
+  if (k === 'plank') { const w = 58; plats.push({k, x: x - w / 2, w, y: y - 38}); arc(x - 21, y - 48, 4, 0); if (Math.random() < .5) mobs.push({k: 'pigeon', x: x + 12, y, vx: -10, r, w: 10, h: 9}); }
+  if (k === 'power') items.push({k: nextPower(), x, y: y - 23});
+  if (k === 'box') plats.push({k, x: x - 8, w: 16, y: y - 48, used: false, bump: 0});
+}
+
+// The water surface is WATER below the pool deck, and swimmers float FLOAT below that.
+const WATER = 7, FLOAT = 8, poolAt = x => roofs.find(r => r.pool && x > r.pool.a && x < r.pool.b);
+// The duo never fall: their path arcs over every hole and obstacle.
+function thiefY(x) {
+  let y = 0, up = 0;
+  for (let i = 0; i < roofs.length; i++) {
+    const r = roofs[i], n = roofs[i + 1];
+    if (x >= r.x && x <= r.x + r.w) {
+      y = r.y;
+      if (r.pool && x > r.pool.a && x < r.pool.b) { // dive in, swim, climb out
+        const d = (x - r.pool.a) / 20, e = (r.pool.b - x) / 8, deep = WATER + FLOAT;
+        return d < 1 ? y + deep * d - Math.sin(d * Math.PI) * 14 : e < 1 ? y + deep * e : y + deep + Math.sin(t * 6 + x * .05) * 1.2;
+      }
+    }
+    if (n) { const a = r.x + r.w - 14, b = n.x + 12; if (x > a && x < b) { const q = (x - a) / (b - a); y = r.y + (n.y - r.y) * q; up = Math.max(up, Math.sin(q * Math.PI) * 26); } }
+  }
+  for (const o of obs) { const a = o.x - 26, b = o.x + o.w + 26; if (x > a && x < b) up = Math.max(up, Math.sin((x - a) / (b - a) * Math.PI) * (o.h + 14)); }
+  return y - up;
+}
+
+// ---------- Feedback ----------
+let popT = 0;
+function pop(s, d = 1.1) { $('pop').textContent = s; $('pop').className = 'on'; popT = d; }
+function burst(x, y, cols, n = 12, pow = 90) { for (let i = 0; i < n; i++) bits.push({x, y, vx: rnd(-pow, pow) + 50, vy: rnd(-pow * 1.6, -10), l: rnd(.4, .9), c: pick(cols), s: pick([1, 2, 2, 3])}); }
+
+let AC = null, muted = false, out;
+function audio() { if (AC) { AC.resume(); return; } try { AC = new (window.AudioContext || webkitAudioContext)(); out = AC.createGain(); out.gain.value = muted ? 0 : .9; out.connect(AC.destination); } catch (e) {} }
+function tone(f, d, type = 'square', vol = .12, to = f, at = 0) {
+  if (!AC) return; const s = AC.currentTime + at, o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, s); o.frequency.exponentialRampToValueAtTime(Math.max(20, to), s + d);
+  g.gain.setValueAtTime(vol, s); g.gain.exponentialRampToValueAtTime(.001, s + d); o.connect(g).connect(out); o.start(s); o.stop(s + d);
+}
+const sfx = {
+  jump: () => tone(260, .16, 'square', .1, 560), double: () => tone(390, .15, 'square', .1, 800), paper: () => { tone(880, .06, 'square', .07); tone(1320, .1, 'square', .07, 1320, .05); },
+  stomp: () => tone(420, .12, 'square', .14, 120), hit: () => { tone(160, .28, 'sawtooth', .2, 50); }, fall: () => tone(500, .5, 'triangle', .22, 70),
+  rush: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .1, 'square', .1, f, i * .06)),
+  splash: () => { tone(900, .22, 'triangle', .16, 160); tone(300, .3, 'sawtooth', .05, 90, .03); },
+  throw: () => tone(500, .18, 'triangle', .2, 1100), bonk: () => { tone(700, .08, 'square', .13, 300); tone(300, .14, 'square', .12, 140, .08); }, snap: () => { tone(1800, .04, 'square', .12, 900); tone(1200, .06, 'square', .1, 500, .07); },
+  order: () => { [740, 740].forEach((f, i) => tone(f, .09, 'square', .12, f, i * .12)); tone(520, .4, 'sawtooth', .13, 470, .26); }, draw: () => tone(700, .22, 'triangle', .1, 1500),
+  veto: () => { tone(220, .12, 'square', .16, 180); tone(330, .3, 'triangle', .22, 330, .1); tone(495, .3, 'triangle', .16, 495, .1); }, tale: () => [659, 784, 988, 784, 1175].forEach((f, i) => tone(f, .18, 'sine', .16, f, i * .11)),
+  win: () => [392, 523, 659, 784, 659, 784, 1047].forEach((f, i) => tone(f, .16, 'square', .12, f, i * .1)),
+  lose: () => [392, 370, 330, 262, 196].forEach((f, i) => tone(f, .22, 'triangle', .22, f, i * .16))
+};
+// Music files sit next to this page. Swap a song by changing its file name here.
+// "game" and "power" run side by side, one of them silent, so a power-up switches version mid-beat.
+const SONGS = {title: 'Roa-Press-Play-Easy-16.wav', game: 'Roa-Straight.wav', power: 'Roa-Triplets.wav'}, MUSIC_VOLUME = .4;
+const song = {}, ready = {}; let blocked = false;
+for (const k in SONGS) {
+  const a = song[k] = new Audio(); a.loop = true; a.preload = 'auto'; a.volume = MUSIC_VOLUME;
+  a.addEventListener('canplay', () => { ready[k] = true; }); a.addEventListener('error', () => { ready[k] = false; });
+  a.src = SONGS[k];
+}
+const powered = () => mode === 'play' && (p.rush > 0 || p.cape > 0) && !!ready.power;
+function syncSong() {
+  const run = !paused && !document.hidden, chase = mode === 'play' || mode === 'caught', up = powered();
+  const want = {title: run && (mode === 'title' || mode === 'over' && modeT > 1.3), game: run && chase, power: run && chase};
+  for (const k in song) {
+    const a = song[k]; a.muted = muted || k === 'game' && up || k === 'power' && !up;
+    if (want[k] && ready[k] && a.paused && !blocked) a.play().catch(e => { if (e.name === 'NotAllowedError') blocked = true; });
+    else if (!want[k] && !a.paused) { a.pause(); if (k === 'title') a.currentTime = 0; }
+  }
+  // Let the "got the mic" fanfare through, and keep the two versions on the same beat.
+  song.game.volume = mode === 'caught' ? MUSIC_VOLUME * .35 : MUSIC_VOLUME;
+  const g = song.game, w = song.power, off = Math.abs(g.currentTime - w.currentTime);
+  if (!up && !g.paused && !w.paused && off > .04 && off < 39 && !w.seeking && w.seekable.length && w.seekable.end(0) > g.currentTime) w.currentTime = g.currentTime;
+}
+// Browsers only allow sound after a first click or key press.
+for (const n of ['pointerdown', 'keydown']) addEventListener(n, () => { blocked = false; }, true);
+// A small original chase tune: semitones above A, null is a rest.
+const LEAD = [12,null,15,12, 17,null,15,12, 10,null,12,10, 7,null,null,null, 12,null,15,17, 19,null,17,15, 17,15,12,10, 12,null,null,null], BASS = [0,0,-4,-2,0,-4,-5,0];
+let step = 0, noteT = 0;
+function music(dt) {
+  if (!AC || ready.game || mode !== 'play') return; noteT -= dt; if (noteT > 0) return;
+  noteT += (p.rush > 0 ? .1 : .135) - Math.min(.03, level * .006);
+  const f = n => 220 * Math.pow(2, n / 12), n = LEAD[step % 32];
+  if (n !== null) tone(f(n), .1, 'square', .035);
+  if (step % 2 === 0) tone(f(BASS[(step >> 2) % 8] - 12 + (step % 4 ? 12 : 0)), .12, 'triangle', .13);
+  step++;
+}
+
+// ---------- Rules ----------
+function jump() { p.buffer = .13; }
+function hurt(o) {
+  if (p.hurt > 0) return;
+  if (is('snae') && p.veto <= 0) { // Snæ's veto: whatever was in the way is voted down
+    p.veto = TUNE.vetoEvery; p.ring = .6; p.hurt = .7; o.dead = true; sfx.veto(); pop('Veto!', 1);
+    burst(o.x, p.y - 8, ['#5b9bd5', '#bfe0f7', '#ffffff', '#7fae6a'], 22, 120); return;
+  }
+  p.hurt = 1.3; gap += TUNE.stumble; shake = calm ? 0 : .3; sfx.hit(); pop('Oof!', .7);
+  p.vy = -130; p.ground = false;
+}
+function power(k) {
+  sfx.rush();
+  if (k === 'cup') { p.rush = TUNE.rushTime; p.hurt = 0; pop((own().drink || 'Coffee') + ' rush!'); }
+  if (k === 'cape') { p.cape = TUNE.capeTime; pop('Cape! Hold jump to fly', 1.6); }
+  if (k === 'planes') { p.planes += TUNE.planes; const n = is('embla') ? 'Books' : 'Paper planes'; pop(touch ? n + '! Tap Throw' : n + '! Press X', 1.6); }
+  if (k === 'camera' && is('embla')) { p.pencil = TUNE.pencilTime; sfx.tale(); pop('Magic pencil! No more gaps', 1.6); }
+  else if (k === 'camera' && is('snae')) { order = TUNE.orderTime; sfx.order(); pop('Order!', 1.3); }
+  else if (k === 'camera') { freeze = TUNE.freezeTime; flash = calm ? 0 : .35; shots = shots.filter(s => !s.dead); sfx.snap(); pop('Say cheese!', 1.2); }
+}
+function throwPlane() {
+  if (mode !== 'play' || paused || p.planes <= 0) return;
+  p.planes--; shots.push({x: p.x + 10, y: p.y - 14, l: 3}); sfx.throw();
+}
+// Embla's pencil draws a bridge over the next hole or pool. A bridge stays until it has left the screen.
+function drawBridges(dt, v) {
+  for (const s of spans) s.tip = Math.min(s.b, s.tip + v * 3 * dt);
+  spans = spans.filter(s => s.b > p.x - PX - 60);
+  if (p.pencil <= 0) return;
+  p.pencil = Math.max(0, p.pencil - dt); gap -= TUNE.pencilClosing * dt;
+  const add = (a, b, ya, yb) => {
+    if (a > p.x + v * .5 || b < p.x || p.swim || spans.some(s => s.a === a)) return;
+    const s = {a, b, ya, yb, tip: Math.max(a, p.x)}, y = spanY(s, p.x); spans.push(s); sfx.draw();
+    if (p.x > a && p.y > y && p.y < y + 60) { p.y = y - 1; p.vy = 0; } // already falling: the bridge catches her
+  };
+  roofs.forEach((r, i) => { const n = roofs[i + 1]; if (r.pool) add(r.pool.a, r.pool.b, r.y, r.y); if (n) add(r.x + r.w, n.x, r.y, n.y); });
+}
+const spanY = (s, x) => s.ya + (s.yb - s.ya) * clamp((x - s.a) / (s.b - s.a), 0, 1);
+function stomp(m) { m.dead = true; burst(m.x, m.y - 5, m.k === 'crow' ? ['#6a4a94', '#8f6cc0'] : m.k === 'can' ? ['#d8323c', '#c9d3d8'] : ['#6d86a6', '#5b7390', '#fff'], 10); }
+function update(dt) {
+  t += dt; modeT += dt; if (popT > 0 && (popT -= dt) <= 0) $('pop').className = '';
+  shake = Math.max(0, shake - dt);
+  for (const b of bits) { b.x += b.vx * dt; b.y += b.vy * dt; b.vy += 480 * dt; b.l -= dt; }
+  bits = bits.filter(b => b.l > 0);
+  if (mode === 'title' || mode === 'over') { if (mode === 'over') thiefX += 150 * dt; else thiefX = p.x - PX + W - 24; return; }
+  if (mode === 'caught') { if (modeT > 2.3) nextThief(); return; }
+
+  const v = speed(), py = p.y; dist += v * dt / 16; p.x += v * dt;
+  p.veto = Math.max(0, p.veto - dt); p.ring = Math.max(0, p.ring - dt);
+  if (is('embla') && p.planes < TUNE.bookMax && (p.next -= dt) <= 0) { p.planes++; p.next = TUNE.bookEvery; sfx.paper(); pop('A new book!', .9); }
+  if (p.rush > 0 && !is('ari') && !calm && Math.random() < dt * 22) bits.push({x: p.x - 8, y: p.y - rnd(3, 18), vx: rnd(-20, 30), vy: rnd(-70, -10), l: .7, c: pick(own().cols), s: is('embla') ? 3 : 2}); // pages or confetti behind a boost
+  p.hurt = Math.max(0, p.hurt - dt); p.rush = Math.max(0, p.rush - dt); p.buffer -= dt; p.coyote = p.ground ? .09 : p.coyote - dt;
+  p.duck = key.down && p.ground; drawBridges(dt, v);
+  const water = poolAt(p.x), wet = p.swim; p.swim = !!water && p.y > water.y + WATER - 1;
+  if (p.swim && !wet) { burst(p.x, water.y + WATER, ['#fff', '#8fe0f2', '#3cc0e2'], 18, 80); sfx.splash(); if (p.vy > 60) pop('Splash!', .7); p.vy *= .35; }
+  if (p.swim) {
+    p.coyote = 0; p.air = 1;
+    if (p.buffer > 0) { p.vy = -215; p.buffer = 0; sfx.jump(); burst(p.x, water.y + WATER, ['#fff', '#8fe0f2'], 6, 50); }
+  }
+  if (p.buffer > 0 && p.coyote > 0) { p.vy = -TUNE.jump; p.ground = false; p.buffer = p.coyote = 0; p.duck = false; sfx.jump(); burst(p.x - 6, p.y, ['#fff3d6'], 4, 30); }
+  else if (p.buffer > 0 && p.air > 0 && !p.ground && p.cape <= 0) {
+    // Just above a roof, keep the press for a normal jump on landing instead.
+    const nearly = p.vy > 0 && roofs.some(r => p.x > r.x && p.x < r.x + r.w && p.y <= r.y && r.y - p.y < p.vy * .07);
+    if (!nearly) { p.vy = -TUNE.doubleJump; p.air--; p.buffer = 0; sfx.double(); burst(p.x, p.y, ['#fff3d6', '#fff'], 8, 45); }
+  }
+  if (p.swim) { p.vy += (water.y + WATER + (key.down ? 26 : FLOAT) - p.y) * 70 * dt; p.vy *= Math.exp(-5.5 * dt); }
+  else p.vy += (key.down && !p.ground ? TUNE.gravity * 2.2 : key.jump && p.vy < 0 ? TUNE.gravityHeld : TUNE.gravity) * dt;
+  if (p.cape > 0) {
+    p.cape = Math.max(0, p.cape - dt); p.air = 1;
+    if (key.jump && !p.ground) p.vy = Math.max(-150, p.vy - 1500 * dt); // fly up
+    else if (!key.down) p.vy = Math.min(p.vy, 65);                      // glide down
+    if (p.y < -92 && p.vy < 0) p.vy = 0;
+  }
+  p.vy = Math.min(p.vy, 430); p.y += p.vy * dt;
+  const was = p.ground; p.ground = false;
+  const land = (y, slack) => { if (p.vy >= 0 && py <= y + slack && p.y >= y) { p.y = y; p.vy = 0; p.ground = true; return true; } };
+  for (const r of roofs) if (p.x + 5 > r.x && p.x - 5 < r.x + r.w && r !== poolAt(p.x)) {
+    if (r.pool && p.x >= r.pool.b && p.x < r.pool.b + 20 && p.y > r.y) { p.y = r.y; p.vy = 0; p.ground = true; p.swim = false; burst(p.x, r.y, ['#fff', '#8fe0f2'], 8, 45); continue; }
+    // Just missing the edge still scrambles you up.
+    if (!land(r.y, 2) && p.y > r.y && p.y < r.y + 11 && p.x < r.x + 14) { p.y = r.y; p.vy = 0; p.ground = true; }
+  }
+  for (const s of spans) if (p.x > s.a - 5 && p.x < s.b + 5) { const y = spanY(s, p.x); if (!land(y, 4) && was && p.vy >= 0 && Math.abs(p.y - y) < 4) { p.y = y; p.vy = 0; p.ground = true; } }
+  if (p.ground) p.air = 1;
+  const tall = p.duck ? 10 : 19;
+  for (const f of plats) {
+    f.bump = Math.max(0, (f.bump || 0) - dt * 5);
+    if (p.x + 5 < f.x || p.x - 5 > f.x + f.w) continue;
+    land(f.y, 2);
+    if (f.k === 'box' && !f.used && p.vy < 0 && p.y - tall < f.y + 13 && p.y - tall > f.y - 2) {
+      f.used = true; f.bump = 1; p.vy = 20; sfx.stomp();
+      if (Math.random() < .75) items.push({k: nextPower(), x: f.x + 8, y: f.y - 12, vy: -120, vx: v * .95, live: 1});
+      else for (let i = 0; i < 5; i++) items.push({k: 'paper', x: f.x + 8 + i * 4, y: f.y - 8, vy: rnd(-190, -110), vx: v * rnd(.8, 1.35), live: 1});
+    }
+  }
+  for (const o of obs) {
+    if (o.dead || p.x + 4 < o.x || p.x - 4 > o.x + o.w || p.y <= o.y - o.h - .01) continue;
+    if (land(o.y - o.h, 5)) continue;
+    if (p.y > o.y - o.h && (p.rush > 0 || p.hurt <= 0)) {
+      o.dead = true; burst(o.x + o.w / 2, o.y - o.h / 2, MAPS[map].tall !== 'chimney' ? ['#dfe6ea', '#9fb4c0', '#6b7480'] : o.k === 'pot' ? ['#b4481e', '#3f8a3a', '#d8323c'] : ['#b5503f', '#8c3a34', '#d98a6a'], 16, 110);
+      if (p.rush > 0) { sfx.stomp(); shake = calm ? 0 : .1; } else hurt(o);
+    }
+  }
+  for (const m of mobs) {
+    if (order <= 0) m.x += m.vx * dt; m.a = (m.a || 0) + dt;
+    if (m.k === 'pigeon' && m.x < m.r.x + 6) m.vx = Math.abs(m.vx);
+    if (m.k === 'can' && order <= 0) { m.vy += 700 * dt; m.y += m.vy * dt; for (const r of roofs) if (m.x > r.x && m.x < r.x + r.w && m.y > r.y && m.y < r.y + 14) { m.y = r.y; m.vy = m.vy > 90 ? -m.vy * .4 : 0; } }
+    if (m.dead || Math.abs(m.x - p.x) > m.w / 2 + 5 || p.y <= m.y - m.h || p.y - tall >= m.y) continue;
+    if (p.rush > 0) { stomp(m); bonus += 25; sfx.stomp(); }
+    else if (p.vy > 20 && !was && py < m.y - m.h / 2 + 2) { stomp(m); p.vy = key.jump ? -285 : -210; p.y = m.y - m.h; p.ground = false; p.air = 1; gap -= TUNE.stomp; bonus += 25; sfx.stomp(); pop('Boing!', .5); }
+    else if (p.hurt <= 0) { stomp(m); hurt(m); }
+  }
+  for (const i of items) {
+    if (i.live) { i.x += i.vx * dt; i.vy += 420 * dt; i.y += i.vy * dt; for (const r of roofs) if (i.x > r.x && i.x < r.x + r.w && i.y > r.y - 6) { i.y = r.y - 6; i.vy *= -.45; i.vx *= .985; } }
+    if (Math.abs(i.x - p.x) < 11 && i.y > p.y - tall - 6 && i.y < p.y + 5) {
+      i.dead = true;
+      if (i.k === 'paper') { gap -= TUNE.paper; bonus += 10; sfx.paper(); burst(i.x, i.y, ['#2f7fb5', '#fff'], 4, 40);
+        // Papers fill the boost bar, except while a boost is already running.
+        if (p.rush <= 0 && ++p.papers >= papersNeeded()) { p.papers = 0; p.rush = TUNE.rushTime; p.hurt = 0; sfx.rush(); pop(own().full, 1.4); burst(p.x, p.y - 10, own().cols, 24, 120); }
+      }
+      else power(i.k);
+    }
+  }
+  if (p.y > 95) {
+    // Fell between houses: hoist back onto the next roof.
+    const r = roofs.find(r => r.x + 20 > p.x) || roofs[roofs.length - 1];
+    p.x = Math.max(p.x, r.x + 14); p.y = r.y - 60; p.vy = 0; p.air = 1; p.hurt = 1.6; p.rush = p.cape = 0; gap += TUNE.fall; sfx.fall(); pop(MAPS[map].fall || 'Mind the gap!', .9); key.jump = false;
+  }
+  for (const s of shots) {
+    const wx = thiefX - TRAIL, ty = thiefY(wx) - 12; s.l -= dt;
+    s.x += (v + 210) * dt; s.y += (ty - s.y) * Math.min(1, dt * 5);
+    for (const m of mobs) if (!m.dead && Math.abs(m.x - s.x) < 11 && Math.abs(m.y - 5 - s.y) < 11) { stomp(m); bonus += 25; sfx.stomp(); }
+    if (s.x >= wx - 4) { s.dead = true; gap -= TUNE.planeHit; bonus += 50; 
+      if (is('embla')) { tale = TUNE.taleTime; sfx.tale(); pop('Once upon a time…', 1.3); burst(wx, ty, ['#ff5f9e', '#ffd23f', '#35b89a', '#fff'], 14, 80); }
+      else { dizzy = .9; sfx.bonk(); pop('Bonk!', .6); burst(wx, ty, ['#fff', '#ffd23f'], 12, 80); } }
+  }
+  shots = shots.filter(s => !s.dead && s.l > 0);
+  dizzy = Math.max(0, dizzy - dt); flash = Math.max(0, flash - dt);
+  if (order > 0) { order -= dt; gap -= TUNE.orderClosing * dt; }
+  if (tale > 0) { tale -= dt; gap -= TUNE.taleClosing * dt; }
+  if (freeze > 0) { freeze -= dt; gap -= TUNE.freezeClosing * dt; if (freeze <= 0) burst(thiefX - 8, thiefY(thiefX) - 10, ['#bfeaf7', '#fff', '#8fd0e8'], 20, 90); }
+  else if (order <= 0) throwIn -= dt;
+  if (throwIn < 0) {
+    throwIn = rnd(4.5, 8) - Math.min(2, level * .4);
+    const tx = thiefX, meet = p.x + v * (tx - p.x) / (v + 45), clear = o => Math.abs(o.x - meet) > v * .75;
+    if (tx - p.x > 80 && roofs.some(r => !r.pool && meet > r.x + v * .5 && tx < r.x + r.w - 6) && obs.every(clear) && mobs.every(clear)) mobs.push({k: 'can', x: tx, y: thiefY(tx) - 18, vx: -45, vy: -90, w: 8, h: 8});
+  }
+  gap -= (Math.max(TUNE.closingMin, TUNE.closing - level * TUNE.closingDrop) + (p.rush > 0 ? TUNE.rushClosing : 0)) * dt;
+  // Ease the visible duo towards their true distance.
+  // Whoever is in the water is slower, so the distance shrinks while only they swim and grows back while only you do.
+  const duoSwims = !!poolAt(thiefX), slow = Math.min(TUNE.speedMax, TUNE.speed + level * TUNE.speedPerLevel) * (1 - TUNE.swim);
+  if (duoSwims && !p.swim) squeeze += slow * dt; else if (!duoSwims) squeeze = Math.max(0, squeeze - (p.swim ? slow : 90) * dt);
+  squeeze = Math.min(squeeze, Math.max(0, lead() - 46));
+  const target = p.x + lead() - squeeze; thiefX += v * dt; thiefX += (target - thiefX) * Math.min(1, dt * 3.2);
+  score = Math.floor(dist) + bonus;
+  const edge = p.x - PX - 60;
+  roofs = roofs.filter(r => r.x + r.w > edge); obs = obs.filter(o => !o.dead && o.x > edge); plats = plats.filter(o => o.x + o.w > edge);
+  mobs = mobs.filter(o => !o.dead && o.x > edge && o.y < 140); items = items.filter(o => !o.dead && o.x > edge && o.y < 140);
+  fillWorld();
+  if (gap <= 0 && thiefX - p.x < 46) caught(); else if (gap >= 100) over();
+}
+function caught() {
+  freeze = tale = order = 0; shots = [];
+  mode = 'caught'; modeT = 0; catches++; bonus += 500; score += 500; sfx.win();
+  pop('Got the mic! +500', 2.2); p.x = Math.max(p.x, thiefX - TRAIL - 17); p.y = thiefY(p.x); p.vy = 0;
+  burst(p.x + 14, p.y - 20, ['#ffd23f', '#fff', '#d8323c'], 40, 150);
+}
+function nextThief() {
+  level++; gap = Math.min(72, TUNE.startGap + level * 2); mode = 'play'; p.hurt = 1.5; p.rush = 0; freeze = tale = order = dizzy = flash = 0; shots = []; p.y = Math.min(p.y, thiefY(p.x)); throwIn = 6;
+  // Clear a fair run-up after the catch.
+  obs = obs.filter(o => o.x > p.x + 170); mobs = mobs.filter(o => o.x > p.x + 170);
+  pop('VÆB grabbed it again!', 1.8);
+}
+function over() {
+  mode = 'over'; modeT = 0; sfx.lose(); const record = score > best; if (record) { best = score; try { localStorage.setItem('catch-that-mic-best', best); } catch (e) {} }
+  $('pop').className = ''; $('title').textContent = 'VÆB got away!';
+  $('msg').textContent = `${score} points, mic rescued ${catches} ${catches === 1 ? 'time' : 'times'}. ` + (record ? 'That is your new best!' : `Your best is ${best}.`);
+  $('help').hidden = true; $('home').hidden = false; $('go').textContent = 'Chase again'; $('panel').hidden = false;
+}
+function start() { if (mode === 'over' && modeT < .5) return; audio(); reset(); mode = 'play'; modeT = 0; step = 0; song.game.currentTime = song.power.currentTime = 0; blocked = false; syncSong(); $('panel').hidden = true; pop('Give it back!', 1.2); }
+
+// ---------- Drawing ----------
+const R = Math.round;
+function rect(x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(R(x), R(y), R(w), R(h)); }
+function img(s, x, y) { ctx.drawImage(s, R(x), R(y)); }
+function tile(c, off, y) { let x = -(((off % c.width) + c.width) % c.width); for (; x < W; x += c.width) img(c, x, y); }
+function drawRoof(r, k) {
+  const x = R(r.x - cam), y = base + r.y; if (x > W || x + r.w < 0) return;
+  if (r.f[2] === 'ice') return drawIce(r, k, x, y);
+  if (r.pool) return drawPool(r, k, x, y);
+  if (MAPS[map].street) return drawStreet(r, k, x, y);
+  const lo = Math.max(0, -x), hi = Math.min(r.w, W - x), step = n => lo - lo % n, style = r.f[2], iron = style === 1, [wall, shade] = k.night ? [mix(r.f[0], '#1c2430', .52), mix(r.f[1], '#1c2430', .55)] : r.f;
+  rect(x + 4, y + 12, r.w - 8, H, wall);
+  if (iron) for (let i = step(4) + 6; i < Math.min(hi, r.w - 7); i += 4) rect(x + i, y + 12, 1, H, shade);
+  else {
+    // Concrete: floor seams, pebble-dash specks and rain streaks under the roof edge.
+    for (let fy = y + 54; fy < H; fy += 38) rect(x + 4, fy, r.w - 8, 1, shade);
+    for (let i = step(7) + 7; i < Math.min(hi, r.w - 8); i += 7) { const q = (i * 13 + r.s * 7) % 31; for (let sy = y + 20 + q; sy < H; sy += 23) rect(x + i + q % 5, sy, 1, 1, shade); if (q < 5) rect(x + i, y + 16, 1, 9 + q * 4, shade); }
+  }
+  const houses = []; if (style === 'row') for (let i = 0, last = false; !last; i++) { last = r.w - i * ROW_W < ROW_W + 50; houses.push({x: x + i * ROW_W, w: last ? r.w - i * ROW_W : ROW_W, c: HOUSES[(r.s + i) % HOUSES.length]}); }
+  for (const h of houses) {
+    const [a, b] = k.night ? [mix(h.c[0], '#1c2430', .52), mix(h.c[1], '#1c2430', .55)] : h.c;
+    { const f = h.x === x ? 4 : 0; rect(h.x + f, y + 12, h.w - f - 0, H, a); }
+    const trim = k.night ? '#8a9096' : '#f2f0ea'; if (!h.c[4]) for (let fy = y + 55; fy < H; fy += 38) rect(h.x + 1, fy, h.w - 2, 2, trim);
+    else for (let i = 7; i < h.w - 2; i += 4) if (h.x + i > -2 && h.x + i < W) rect(h.x + i, y + 12, 1, H, b);
+    { const f = h.x === x ? 5 : 1; rect(h.x + f, y + 12, 3, H, k.night ? '#7c8288' : '#eeebe2'); rect(h.x + f - 1, y + 12, 1, H, '#3a3d44'); }
+  }
+  if (style === 'harbour') {
+    // The green houses by the old harbour, on a stone quay above the water.
+    const at = q => k.night ? mix(q, '#1c2430', .45) : q;
+    for (let sx = x + 20; sx < x + r.w - 90; sx += 150) sign(rect, sx, y + 18, 'GAMLA H\u00d6FNIN', 2, k.night ? '#0d1a1c' : '#12302e');
+    for (let i = step(34) + 34; i < Math.min(hi, r.w - 26); i += 34) { rect(x + i - 14, y + 31, 20, 15, at('#f2f1ec')); rect(x + i - 13, y + 32, 18, 13, i / 34 % 3 === 1 || k.night ? '#ecc983' : '#51646c'); rect(x + i - 4, y + 32, 1, 13, at('#f2f1ec')); if (i / 34 % 4 === 2) { rect(x + i - 12, y + 47, 14, 4, at('#d8d6cf')); rect(x + i - 11, y + 45, 12, 2, at('#5c7048')); } }
+    for (const q of [2, r.w - 5]) rect(x + q, y + 14, 3, 38, at('#f2f1ec'));
+    rect(x + 1, y + 52, r.w - 2, 4, at('#8f8f8c')); rect(x + 1, y + 56, r.w - 2, 18, at('#6f6a63'));
+    for (let row = 0; row < 3; row++) for (let i = step(12) + (row % 2 ? 6 : 12); i < Math.min(hi, r.w - 3); i += 12) { rect(x + i, y + 56 + row * 6, 1, 6, at('#4c4843')); rect(x + i - 10, y + 57 + row * 6, 7, 1, at('#8a847b')); } for (let row = 0; row < 3; row++) rect(x + 1, y + 61 + row * 6, r.w - 2, 1, at('#4c4843'));
+    rect(x + 1, y + 74, r.w - 2, H, mix(k.sea, '#1d2733', .45)); for (let i = step(19) + 19; i < Math.min(hi, r.w - 16); i += 19) rect(x + i + (calm ? 0 : Math.sin(t + i) * 2), y + 78 + i * 7 % 60, 12, 1, mix(k.sea, k.glint, .5));
+    for (let sx = x + 60; sx < x + r.w - 60; sx += 170) { rect(sx, y + 84, 40, 2, at('#c8323a')); for (let q = 0; q < 7; q++) rect(sx + q, y + 86 + q, 40 - q * 2, 1, at('#f2f1ec')); rect(sx + 8, y + 74, 17, 10, at('#f2f1ec')); rect(sx + 10, y + 76, 5, 4, '#33424c'); rect(sx + 17, y + 76, 5, 4, '#33424c'); rect(sx + 20, y + 62, 1, 12, at('#c9ccd0')); rect(sx + 30, y + 79, 5, 5, '#e2552f'); rect(sx + 32, y + 81, 1, 1, '#f2f1ec'); }
+  }
+  const flats = style === 'flats', row = style === 'row', pitch = flats ? 24 : row ? 28 : iron ? 32 : 40, ww = flats ? 12 : row || iron ? 13 : 24, wh = flats ? 14 : row || iron ? 16 : 15, frame = flats && k.night ? '#aeb1b3' : flats ? '#f2f1ec' : '#dcdad3';
+  if (style !== 'harbour') for (let wx = x + (row ? 13 : 16), i = r.s; wx < x + r.w - ww - (row ? 6 : 10); wx += pitch, i++) {
+    if (wx < -40 || wx > W) continue;
+    const balcony = !iron && !row && !flats && i % 3 === 0;
+    for (let wy = y + 27, n = i * 5; wy < H; wy += 38, n += 3) {
+      const lamp = n % 7 < (k.night ? 4 : 2), glass = lamp ? '#ecc983' : k.night ? '#27313c' : '#4b5b67';
+      rect(wx - 2, wy - 2, ww + 4, wh + 4, row ? (k.night ? '#8a9096' : '#f2f0ea') : '#3a3d44'); if (row) rect(wx - 3, wy + wh + 2, ww + 6, 1, 'rgba(0,0,0,.35)'); rect(wx - 1, wy - 1, ww + 2, wh + 2, frame); rect(wx, wy, ww, wh, glass);
+      if (n % 5 === 1) rect(wx, wy, ww, 6, lamp ? '#d9b26c' : '#8b9196');            // half-drawn blind
+      else if (!lamp && !k.night) { rect(wx + 2, wy + 2, 1, 6, '#74848f'); rect(wx + 4, wy + 2, 1, 4, '#74848f'); }
+      if (n % 11 === 3) { rect(wx + ww - 7, wy + wh - 4, 4, 4, '#a5584a'); rect(wx + ww - 7, wy + wh - 8, 4, 4, '#566b50'); } // pot plant
+      rect(wx + (iron || row || flats ? 6 : 16), wy, 1, wh, frame); if (flats) { rect(wx + 7, wy + 5, 5, 1, frame); rect(wx - 3, wy + wh + 1, ww + 6, 2, k.night ? '#7f8386' : '#c9c7c0'); } else if (row) rect(wx, wy + 5, ww, 1, frame); else if (!iron) rect(wx + 17, wy + 5, 7, 1, frame);
+      if (balcony) { rect(wx - 5, wy + 9, ww + 10, 11, shade); rect(wx - 5, wy + 9, ww + 10, 1, '#3a3d44'); for (let b = 0; b < ww + 10; b += 4) rect(wx - 5 + b, wy + 10, 1, 9, '#5a5e64'); rect(wx - 6, wy + 19, ww + 12, 2, '#6f7276'); }
+    }
+  }
+  if (style !== 'harbour' && !row) rect(x + r.w - 9, y + 12, 5, H, shade), rect(x + r.w - 14, y + 14, 2, H, '#74777a'); // shaded corner and drainpipe
+  rect(x - 1, y - 1, r.w + 2, 16, INK); {
+    const own = {flats: ['#c23a35', '#ea6d62', '#98292a'], harbour: ['#cdd3d7', '#f6f8f9', '#aeb6bb']}[style];
+    if (own) r = {...r, top: k.night ? own.map(c => mix(c, '#1c2430', .4)) : own};
+  } rect(x, y, r.w, 14, r.top[0]); rect(x, y, r.w, 2, r.top[1]); rect(x, y + 11, r.w, 3, r.top[2]);
+  for (const h of houses) if (h.c[0] === '#8e1f2c' && h.w >= ROW_W) for (let fy = y + 24; fy < H; fy += 76) {
+    // the white lattice panel on the dark red house
+    const c = k.night ? '#8a9096' : '#f2f0ea'; rect(h.x + 36, fy, 19, 24, c); rect(h.x + 38, fy + 2, 15, 20, k.night ? mix(h.c[0], '#1c2430', .52) : h.c[0]);
+    for (let q = 0; q < 20; q++) for (const e of [0, 7]) { rect(h.x + 38 + (q + e) % 14, fy + 2 + q, 1, 1, c); rect(h.x + 52 - (q + e) % 14, fy + 2 + q, 1, 1, c); }
+  }
+  for (const h of houses) { rect(h.x, y, h.w, 14, h.c[2]); rect(h.x, y, h.w, 2, mix(h.c[2], '#ffffff', .35)); rect(h.x, y + 11, h.w, 3, h.c[3]); for (let i = 3; i < h.w - 1; i += 5) if (h.x + i > -2 && h.x + i < W) rect(h.x + i, y + 2, 1, 9, h.c[3]); }
+  if (style === 'row') return;
+  if (iron) for (let i = step(5) + 2; i < Math.min(hi, r.w - 1); i += 5) rect(x + i, y + 2, 1, 9, r.top[2]);
+  else for (let i = step(34) + 30; i < Math.min(hi, r.w - 1); i += 34) rect(x + i, y + 2, 1, 9, r.top[2]);
+}
+// A block of glacier: snow on top, blue ice with bands of volcanic ash, and cracks.
+function drawIce(r, k, x, y) {
+  const lo = Math.max(0, -x), hi = Math.min(r.w, W - x), bands = ['#a9cddd', '#8db8cd', '#719fb9', '#5786a3', '#436e8b', '#33586f'];
+  rect(x - 1, y - 1, r.w + 2, H, INK);
+  bands.forEach((c, i) => rect(x, y + i * 14, r.w, i === 5 ? H : 14, mix(c, k.mid, .15)));
+  for (let i = lo; i < hi; i++) {
+    const a = Math.sin((i + r.s) * .05) * 3 + Math.sin((i + r.s) * .13) * 1.5;
+    rect(x + i, y + 25 + a, 1, 2, '#3c5568'); rect(x + i, y + 47 + a * 1.4, 1, 1, '#3c5568'); rect(x + i, y + 66 - a, 1, 2, '#2c4354');
+    rect(x + i, y, 1, 5 + (Math.sin((i + r.s) * .4) + Math.sin((i + r.s) * .17)) * 1.6, '#eaf3f6');
+  }
+  for (let i = lo - lo % 37 + 20; i < Math.min(hi, r.w - 8); i += 37) for (let q = 0; q < 34; q++) rect(x + i + Math.sin(q * .5 + i) * 2 + q * .25, y + 9 + q, 1, 1, q % 7 < 5 ? '#d3e8f0' : '#5786a3');
+  rect(x, y, r.w, 1, '#ffffff'); rect(x, y + 6, 2, H, '#c4deea'); rect(x + r.w - 4, y + 6, 4, H, '#3f6883');
+}
+// Vesturbaejarlaug from the side: the white hall behind, a tiled deck, and a pool you have to swim across.
+function drawPool(r, k, x, y) {
+  const at = q => k.night ? mix(q, '#1c2430', .38) : q, a = x + r.pool.a - r.x, w = r.pool.b - r.pool.a, floor = y + 50;
+  // hall
+  const hx = x + 14, hw = r.w - 28; rect(hx - 1, y - 47, hw + 2, 47, INK); rect(hx, y - 46, hw, 46, at('#eceae4')); rect(hx - 2, y - 48, hw + 4, 5, INK); rect(hx - 1, y - 47, hw + 2, 3, at('#8f979c'));
+  sign(rect, hx + (hw - 122) / 2, y - 40, 'VESTURB\u00c6JARLAUG', 2, at('#2f5f8c'));
+  for (let i = 6; i < hw - 20; i += 24) { rect(hx + i, y - 26, 20, 26, at('#fbfaf6')); rect(hx + i + 1, y - 25, 18, 24, k.night ? '#e8c88a' : '#5b7480'); rect(hx + i + 7, y - 25, 1, 24, at('#fbfaf6')); rect(hx + i + 13, y - 25, 1, 24, at('#fbfaf6')); rect(hx + i + 1, y - 17, 18, 1, at('#fbfaf6')); if (!k.night) rect(hx + i + 3, y - 14, 1, 7, '#88a0aa'); }
+  // ground and basin
+  rect(x - 1, y - 1, r.w + 2, H, INK); rect(x, y, r.w, H, at('#77797b')); rect(x, y, r.w, 6, at('#d3c7b5')); rect(x, y, r.w, 1, at('#ece3d4')); for (let i = 5; i < r.w; i += 5) rect(x + i, y + 1, 1, 5, at('#bfb29f'));
+  for (let i = 9; i < r.w - 6; i += 13) for (let q = 0; q < 5; q++) rect(x + i + q * 5 % 9, y + 62 + (i * 7 + q * 31) % 90, 3, 1, at('#66686b'));
+  rect(a - 4, y - 1, w + 8, floor - y + 5, INK); rect(a - 3, y, w + 6, floor - y + 3, at('#8fe3dc')); rect(a - 3, y, 4, 4, at('#c4283c')); rect(a + w - 1, y, 4, 4, at('#c4283c'));
+  rect(a, y - 1, w, WATER + 1, at('#eceae4')); for (let i = 3; i < w; i += 24) rect(a + i, y - 1, 20, WATER + 1, k.night ? '#cfae78' : '#5b7480');
+  ['#4fd0ea', '#36bfe0', '#24abd2', '#1b98c0'].forEach((c, i) => rect(a, y + WATER + i * 11, w, i === 3 ? floor - y - WATER - 33 : 11, at(c)));
+  for (let i = 10; i < w - 14; i += 26) rect(a + i, floor - 3, 16, 2, at('#1d4f96'));
+  for (let i = 0; i < 16; i++) rect(a + (i * 53 + (calm ? 0 : Math.sin(t * 1.5 + i) * 5)) % (w - 12) + 3, y + WATER + 6 + i * 7 % 32, 7, 1, at('#8be4f4'));
+  // red slide, ladder and bunting
+  for (let q = 0; q < 34; q++) { const c = y - 25 + q * .35 + q * q * .017; rect(a + w - q + 4, c - 1, 1, 7, INK); rect(a + w - q + 4, c, 1, 5, at('#c4283c')); rect(a + w - q + 4, c, 1, 1, at('#ef5a62')); } rect(a + w + 5, y - 25, 2, 25, at('#8a8f94')); rect(a + w + 12, y - 25, 2, 25, at('#8a8f94')); for (let q = 0; q < 5; q++) rect(a + w + 5, y - 21 + q * 5, 8, 1, at('#8a8f94'));
+  rect(a - 9, y - 34, 1, 34, at('#8a8f94')); for (let i = 0; i < w - 36; i += 8) { const sag = Math.sin(i / (w - 36) * Math.PI) * 7, c = at(['#d23c4a', '#f4f6f6', '#2b59b0'][i / 8 % 3]); rect(a - 8 + i, y - 34 + sag, 8, 1, at('#55595e')); rect(a - 7 + i, y - 33 + sag, 5, 2, c); rect(a - 6 + i, y - 31 + sag, 3, 1, c); }
+}
+// Drawn over the swimmers, so only heads and shoulders stay above the surface.
+function drawWater(r, k) {
+  const at = q => k.night ? mix(q, '#1c2430', .38) : q, x = R(r.pool.a - cam), w = r.pool.b - r.pool.a, y = base + r.y + WATER; if (x > W || x + w < 0) return;
+  ctx.globalAlpha = .62; rect(x, y, w, 43, at('#30b9dc')); ctx.globalAlpha = 1;
+  for (let i = 0; i < w; i += 4) rect(x + i, y + (calm ? 0 : Math.sin(t * 4 + i * .3) * .9), Math.min(4, w - i), 1, at('#d6f6fb'));
+  for (let i = 2; i < w - 3; i += 5) rect(x + i, y + 6, 4, 2, at(i > w * .75 ? '#d23c4a' : i % 2 ? '#f4f6f6' : '#2b59b0'));
+  if (!calm) for (let i = 0; i < w; i += 30) { const q = (t * .28 + i * .137) % 1; ctx.globalAlpha = .3 * (1 - q); rect(x + i + Math.sin(q * 6 + i) * 4, y - q * 26, 7 + q * 8, 4 + q * 5, '#fff'); } ctx.globalAlpha = 1;
+}
+// One arm swinging over in front crawl.
+function drawStroke(x, y, sleeve, phase, skin = '#f0b98d') { const a = (t * 7 + phase) % (Math.PI * 2), ax = x + 5 + Math.cos(a) * 7, ay = y - 9 - Math.sin(a) * 7; rect(ax - 1, ay - 1, 5, 5, INK); rect(ax, ay, 3, 3, sleeve); rect(ax + 2, ay + (Math.cos(a) > 0 ? 2 : 0), 2, 2, skin); }
+// Street level at Efstaleiti: footpath, grass or paving on top, with gravel, soil and pipes below.
+function drawStreet(r, k, x, y) {
+  const at = q => k.night ? mix(q, '#141b26', .48) : q, lo = Math.max(0, -x), hi = Math.min(r.w, W - x), step = n => lo - lo % n, kind = r.f[2];
+  rect(x - 1, y - 1, r.w + 2, H, INK);
+  ['#735b48', '#634e3f', '#544336', '#463930', '#3b3230'].forEach((c, i) => rect(x, y + 12 + i * 20, r.w, i === 4 ? H : 20, at(c)));
+  for (let i = step(9) + 9; i < Math.min(hi, r.w - 6); i += 9) for (let q = 0; q < 5; q++) { const h = (i * 31 + q * 57 + r.s * 13) % 97; if (h < 46) rect(x + i + h % 6, y + 18 + q * 22 + h % 19, 2 + h % 3, 1 + h % 2, at(h % 2 ? '#8d7a68' : '#3e332c')); }
+  rect(x, y + 58, r.w, 7, at('#8b9298')); rect(x, y + 59, r.w, 2, at('#b9bfc3')); for (let i = step(70) + 40; i < Math.min(hi, r.w - 6); i += 70) rect(x + i, y + 57, 5, 9, at('#6b7278')); // hot-water pipe
+  if (kind === 'grass') {
+    rect(x, y, r.w, 9, at('#5f7a43')); rect(x, y, r.w, 3, at('#7f9b56'));
+    for (let i = step(3); i < hi; i += 3) { const h = (i * 17 + r.s) % 7; rect(x + i, y + 9, 2, h % 4, at('#5f7a43')); if (h < 3) rect(x + i, y + 3, 1, 2, at('#4c6638')); if (h === 5 && i % 5 === 0 && !k.night) rect(x + i, y + 1, 1, 1, '#f2d64b'); }
+  } else if (kind === 'path') {
+    rect(x, y, r.w, 7, at('#666b70')); rect(x, y, r.w, 2, at('#888d92')); for (let i = step(24) + 6; i < Math.min(hi, r.w - 12); i += 24) rect(x + i, y + 3, 12, 1, at('#e9e9e4'));
+    rect(x, y + 7, r.w, 5, at('#8a8177')); for (let i = step(4); i < hi; i += 4) rect(x + i, y + 8 + i % 3, 2, 1, at('#a69c90'));
+    for (const q of [0, r.w - 14]) { rect(x + q, y, 14, 6, at('#5f7a43')); rect(x + q, y, 14, 2, at('#7f9b56')); }
+  } else {
+    rect(x, y, r.w, 8, at('#a9a8a3')); rect(x, y, r.w, 2, at('#cbcac5')); for (let i = step(12) + 12; i < Math.min(hi, r.w - 2); i += 12) rect(x + i, y + 1, 1, 7, at('#7e7d79'));
+    rect(x, y + 8, r.w, 4, at('#b9a57f')); for (const q of [0, r.w - 9]) { rect(x + q, y, 9, 9, at('#e3b92f')); rect(x + q, y, 9, 2, at('#f6d968')); } // yellow kerbs
+  }
+}
+// Between two stretches of ground: an open trench with fencing at the back.
+function drawTrench(a, b, k) {
+  const at = q => k.night ? mix(q, '#141b26', .5) : q, x = R(a.x + a.w - cam), w = R(b.x - cam) - x, y = base + Math.max(a.y, b.y); if (x > W || x + w < 0) return;
+  rect(x, y + 4, w, H, at('#3d312a')); rect(x, y + 4, w, 2, at('#2b221e')); rect(x, y + 30, w, H, at('#2a221f')); rect(x, y + 52, w, 8, at('#7b8288')); rect(x, y + 53, w, 2, at('#a5abaf')); rect(x + w / 2 - 3, y + 50, 6, 12, at('#5b6167'));
+  for (let i = 2; i < w - 3; i += 1) { rect(x + i, y - 8, 1, 4, at((i >> 2) % 2 ? '#f4f4ef' : '#e2602c')); } rect(x + 4, y - 9, 2, 14, at('#6b7075')); rect(x + w - 7, y - 9, 2, 14, at('#6b7075'));
+}
+function drawObs(o) {
+  const x = R(o.x - cam), y = base + o.y;
+  const M = MAPS[map];
+  if (o.k === 'pot') return img(M.small, x - 2, y - M.small.height + 1);
+  if (M.tall === 'vent') {
+    // Rooftop ventilation unit
+    rect(x - 1, y - o.h - 1, o.w + 2, o.h + 2, INK); rect(x, y - o.h, o.w, o.h, '#aeb4b8'); rect(x + o.w - 4, y - o.h, 4, o.h, '#858c91'); rect(x, y - o.h, o.w, 3, '#d5dadc');
+    for (let i = 6; i < o.h - 2; i += 3) rect(x + 2, y - o.h + i, o.w - 7, 1, '#5b6268'); return;
+  }
+  if (M.tall === 'ice') {
+    for (let i = 0; i < o.h; i++) { const w = Math.min(o.w, 8 + i * .7), q = x + (o.w - w) / 2 + Math.sin(i * .8) * .8; rect(q - 1, y - o.h + i, w + 2, 1, INK); rect(q, y - o.h + i, w, 1, i < 3 ? '#fff' : '#b7dcea'); rect(q + w * .6, y - o.h + i, w * .4, 1, i < 3 ? '#d7eaf1' : '#6fa6c0'); if (i > 4) rect(q + 2, y - o.h + i, 1, 1, '#fff'); }
+    rect(x + 3, y - o.h - 1, o.w - 6, 1, INK); return;
+  }
+  rect(x - 1, y - o.h - 1, o.w + 2, o.h + 2, INK); rect(x + 1, y - o.h + 4, o.w - 2, o.h - 4, '#b5503f'); rect(x + o.w - 5, y - o.h + 4, 4, o.h - 4, '#8c3a34');
+  for (let i = 7; i < o.h; i += 4) { rect(x + 1, y - o.h + i, o.w - 2, 1, '#8c3a34'); rect(x + (i % 8 > 3 ? 4 : 9), y - o.h + i + 1, 1, 3, '#8c3a34'); }
+  rect(x, y - o.h, o.w, 4, '#e7b48e'); rect(x, y - o.h + 3, o.w, 1, '#b5503f');
+  if (!calm) for (let i = 0; i < 3; i++) { const q = (t * .5 + i / 3) % 1; ctx.globalAlpha = .5 * (1 - q); rect(x + 5 + Math.sin(q * 5 + i) * 3, y - o.h - 6 - q * 22, 3 + q * 4, 3 + q * 3, '#fff'); } ctx.globalAlpha = 1;
+}
+function bang(x, y) { rect(x - 2, y - 1, 5, 10, INK); rect(x - 1, y, 3, 5, '#ffd23f'); rect(x - 1, y + 6, 3, 2, '#ffd23f'); }
+function drawDuo() {
+  const still = mode === 'caught' || mode === 'title' || freeze > 0 || tale > 0 || order > 0;
+  for (const n of [1, 0]) {
+    const wx = thiefX - n * TRAIL, f = still ? 1 : ((t * 11 | 0) + n) % 2, x = wx - cam, y = base + thiefY(wx);
+    if (!n && mode !== 'caught') { img(MIC, x + 4, y - 35 - f); }
+    img(DUO[n][f], x - 9, y - 21);
+    if (!n && mode !== 'caught') { rect(x + 5, y - 19 - f, 6, 9, INK); rect(x + 6, y - 18 - f, 4, 7, '#c3ccd6'); rect(x + 8, y - 20 - f, 5, 4, INK); rect(x + 9, y - 19 - f, 3, 2, '#ffd0ac'); }
+    if (!still && poolAt(wx)) drawStroke(x - 2, y, '#c3ccd6', n * 2);
+    if (freeze > 0) {
+      // A block of ice that sparkles, then shakes just before it breaks.
+      const j = freeze < .5 && !calm ? R(Math.sin(t * 60)) : 0;
+      ctx.globalAlpha = .45; rect(x - 11 + j, y - 25, 23, 26, '#8fd8f2'); ctx.globalAlpha = .9;
+      rect(x - 11 + j, y - 25, 23, 1, '#fff'); rect(x - 11 + j, y - 25, 1, 26, '#fff'); rect(x + 11 + j, y - 25, 1, 26, '#4aa3c7'); rect(x - 11 + j, y, 23, 1, '#4aa3c7');
+      rect(x - 7 + j, y - 21, 2, 6, '#fff'); rect(x - 4 + j, y - 21, 1, 3, '#fff'); ctx.globalAlpha = 1;
+    } else if (order > 0) bang(x, y - 33 - (n ? 0 : 20)); // told to stop
+    else if (tale > 0) { // the story floats out of the book while they listen
+      if (n) img(book[(t * 3 | 0) % 2], x + 5, y - 37 + (calm ? 0 : Math.sin(t * 3)));
+      for (let i = 0; i < 3; i++) { const q = calm ? i / 3 : (t * .7 + i / 3 + n * .2) % 1; ctx.globalAlpha = 1 - q; rect(x - 8 + i * 8 + Math.sin(q * 6 + i) * 3, y - 26 - q * 16, 2, 2, ['#ffd23f', '#ff5f9e', '#ffffff'][i]); } ctx.globalAlpha = 1;
+    } else if (dizzy > 0) for (let i = 0; i < 3; i++) { const a = t * 9 + i * 2.1; rect(x + Math.cos(a) * 9, y - 24 + Math.sin(a) * 3, 2, 2, '#ffd23f'); }
+  }
+}
+function drawSpans() {
+  for (const s of spans) {
+    const end = Math.min(s.tip, s.b);
+    for (let q = s.a; q < end; q += 2) { const x = q - cam, y = base + spanY(s, q) + (calm ? 0 : Math.sin(q * .21) * .7); if (x < -3 || x > W) continue; rect(x, y - 1, 2, 7, INK); rect(x, y, 2, 2, '#ff5f9e'); rect(x, y + 2, 2, 2, '#ffd23f'); rect(x, y + 4, 2, 1, '#35b89a'); }
+    if (s.tip < s.b) img(pencil, s.tip - cam - 1, base + spanY(s, s.tip) - 12);
+  }
+}
+function draw() {
+  const k = scene(); cam = p.x - PX;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const n = k.sky.length, bh = Math.ceil((base + 10) / n);
+  for (let i = 0; i < n; i++) { rect(0, i * bh, W, bh + 40, k.sky[i]); if (i) for (let x = i % 2; x < W; x += 2) rect(x, i * bh - 1, 1, 1, k.sky[i]); }
+  if (k.sun) { const sx = W * .76, sy = base * .32; for (let y = -11; y <= 11; y++) { const w = Math.sqrt(121 - y * y); rect(sx - w, sy + y, w * 2, 1, k.sun); } }
+  if (k.stars) for (let i = 0; i < 70; i++) rect((i * 97 + 13) % W, (i * 53) % (base * .75), 1, 1, i % 5 ? '#7f97ab' : '#fff');
+  const tops = k.aurora && k.aurora.map(c => mix(c, '#8a62c0', .5));
+  if (k.aurora) for (let b = 0; b < 2; b++) for (let x = 0; x < W; x += 2) {
+    // Northern lights: a bright lower edge with rays fading upwards.
+    const q = calm ? 0 : t * .22, a = x * .017 + b * 2.4 + cam * .0004, y = base * (.5 - b * .15) + Math.sin(a + q) * 16 + Math.sin(a * 2.7 - q * 1.3) * 7;
+    const ray = .55 + .45 * Math.sin(x * .33 + Math.sin(a * 3 + q * 2) * 4), h = (34 + ray * 34) * (.7 + .3 * Math.sin(a * 1.7 + q)), c = k.aurora[b], c2 = tops[b];
+    for (let i = 0; i < 5; i++) { ctx.globalAlpha = (.42 - i * .08) * (.55 + ray * .45); rect(x, y - h * (i + 1) / 5, 2, h / 5 + 1, i > 2 ? c2 : c); }
+    ctx.globalAlpha = .12; rect(x, y, 2, 7, c);
+  }
+  ctx.globalAlpha = 1;
+  const drift = calm ? 0 : t * 3;
+  for (let i = 0; i < 6; i++) { const x = ((i * 113 - cam * .06 - drift) % (W + 90) + W + 90) % (W + 90) - 60, y = 14 + (i * 37) % Math.max(30, base - 100); rect(x, y, 44, 5, k.cloud); rect(x + 8, y - 4, 24, 4, k.cloud); rect(x + 14, y - 7, 11, 3, k.cloud); }
+  tile(k.farC, cam * .05, base - 96); rect(0, base - 22, W, H, k.sea);
+  if (k.glint) for (let i = 0; i < 26; i++) rect(((i * i * 37 - cam * .1 + (calm ? 0 : Math.sin(t + i) * 3)) % (W + 20) + W + 20) % (W + 20) - 10, base - 20 + (i * 7) % 22, 4 + i % 7, 1, k.glint);
+  if (k.oneC) img(k.oneC, 4 - (cam + PX) * .05, base - 93); // one of a kind: passes slowly, never repeats
+  tile(k.markC, cam * .16 + 40, base - 84); rect(0, base + 46, W, H, k.mid);
+  tile(k.midC, cam * .34, base - 84); rect(0, base + 46, W, H, k.mid);
+  if (shake > 0) ctx.translate(R(rnd(-2, 2)), R(rnd(-2, 2)));
+  if (MAPS[map].street) for (let i = 1; i < roofs.length; i++) drawTrench(roofs[i - 1], roofs[i], k);
+  roofs.forEach(r => drawRoof(r, k)); obs.forEach(drawObs);
+  for (const f of plats) {
+    const x = R(f.x - cam), y = base + f.y;
+    if (f.k === 'box') { img(f.used ? usedBox : starBox, x + (f.used ? 1 : 0), y - R(Math.sin((f.bump || 0) * Math.PI) * 5)); continue; }
+    if (MAPS[map].tall === 'ice') { rect(x - 1, y - 1, f.w + 2, 8, INK); rect(x, y, f.w, 6, '#8fc0d4'); rect(x, y, f.w, 3, '#eef6f9'); for (let i = 4; i < f.w - 3; i += 9) { rect(x + i - 1, y + 6, 4, 3 + i % 4, INK); rect(x + i, y + 6, 2, 2 + i % 4, '#b7dcea'); } continue; }
+    if (MAPS[map].street) { // bus shelter
+      ctx.globalAlpha = .28; rect(x + 5, y + 6, f.w - 10, 28, '#cfe6ee'); ctx.globalAlpha = 1; for (const q of [4, f.w >> 1, f.w - 6]) rect(x + q, y + 6, 2, 32, '#4a5057'); rect(x + 12, y + 28, 22, 2, '#4a5057');
+      rect(x - 1, y - 1, f.w + 2, 8, INK); rect(x, y, f.w, 6, '#f2c02e'); rect(x, y, f.w, 2, '#ffe07a'); rect(x + f.w - 12, y + 9, 7, 7, INK); rect(x + f.w - 11, y + 10, 5, 5, '#f2c02e'); continue;
+    }
+    rect(x - 1, y - 1, f.w + 2, 7, INK); for (let i = 0; i < f.w; i += 8) rect(x + i, y, Math.min(8, f.w - i), 5, (i / 8) % 2 ? '#fff3d6' : '#d8323c'); rect(x, y + 4, f.w, 1, '#8c2a34');
+    for (const q of [6, f.w - 8]) { ctx.globalAlpha = .75; rect(x + q, y + 6, 2, 32, INK); ctx.globalAlpha = 1; }
+  }
+  for (const i of items) img(own().pics[i.k] || PICS[i.k], i.x - cam - 5, base + i.y - 4 + (i.live || calm ? 0 : Math.sin(t * 5 + i.x * .05) * 1.5));
+  for (const m of mobs) {
+    const x = m.x - cam, y = base + m.y, f = (t * (m.k === 'crow' ? 9 : 6) | 0) % 2 * (order > 0 ? 0 : 1); if (order > 0) bang(x, y - 23);
+    if (m.k === 'pigeon') { ctx.save(); if (m.vx > 0) { ctx.translate(R(x) * 2, 0); ctx.scale(-1, 1); } img(MAPS[map].birds[f], x - 7, y - 10); ctx.restore(); }
+    else img(m.k === 'crow' ? crow[f] : can[f], x - (m.k === 'crow' ? 8 : 4), y - 8);
+  }
+  drawSpans(); drawDuo();
+  for (const s of shots) img(is('embla') ? book[(t * 10 | 0) % 2] : planeS, s.x - cam - 6, base + s.y - 4);
+  if (!(p.hurt > 0 && mode === 'play' && (t * 14 | 0) % 2)) {
+    const y = base + p.y, x = p.x - cam, me = CREW[who].art;
+    if (p.rush > 0) for (let i = 1; i < 4; i++) { ctx.globalAlpha = .4 - i * .1; img(me.run[i % 3], x - 9 - i * 8, y - 21); } ctx.globalAlpha = 1;
+    const s = mode === 'title' || mode === 'over' || mode === 'caught' ? me.jump : p.duck ? me.duck : !p.ground ? me.jump : me.run[[0, 1, 2, 1][(t * 13 | 0) % 4]];
+    if (p.cape > 0 && (p.cape > 1 || (t * 10 | 0) % 2)) img(cape[(t * (key.jump ? 14 : 8) | 0) % 2], x - 18, y - (p.duck ? 8 : 12));
+    img(s, x - 9, p.duck ? y - 11 : s === me.jump && p.ground ? y - 20 : y - 21);
+    if (mode === 'caught') img(MIC, x - 7, y - 37 - Math.abs(Math.sin(modeT * 7)) * 5);
+  }
+  if (is('snae') && mode === 'play') {
+    const x = p.x - cam, y = base + p.y - 10;
+    if (order > 0) { // the megaphone in her left hand, and the sound going out
+      img(megaphone, x + 7, y - 6); const age = TUNE.orderTime - order;
+      for (let i = 0; i < 3; i++) { const r = ((calm ? .3 : age * 1.6) + i / 3) % 1; ctx.globalAlpha = (1 - r) * .9; for (let a = -6; a <= 6; a++) rect(x + 18 + Math.cos(a * .1) * r * 60, y - 2 + Math.sin(a * .1) * (8 + r * 60), 2, 2, '#fff3d6'); } ctx.globalAlpha = 1;
+    }
+    if (p.ring > 0) { const r = 12 + (.6 - p.ring) * 40; ctx.globalAlpha = p.ring / .6; for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2; rect(x + Math.cos(a) * r, y + Math.sin(a) * r, 2, 2, i % 5 ? '#6fb1e6' : '#ffffff'); } ctx.globalAlpha = 1; }
+  }
+  if (p.swim && mode === 'play') drawStroke(p.x - cam, base + p.y, CREW[who].sleeve, 1, CREW[who].skin);
+  roofs.forEach(r => r.pool && drawWater(r, k));
+  for (const b of bits) rect(b.x - cam, base + b.y, b.s, b.s, b.c);
+  if (k.snow && !calm) for (let i = 0; i < 70; i++) rect((((i * 71 - t * (30 + i % 4 * 12) - cam * (.4 + i % 3 * .3)) % W) + W) % W, (i * 47 + t * (26 + i % 4 * 10)) % H, i % 5 ? 1 : 2, i % 5 ? 1 : 2, '#e6f0f4');
+  if (k.rain && !calm) {
+    // Reykjavik rain comes in sideways.
+    ctx.globalAlpha = k.night ? .3 : .42;
+    for (let i = 0; i < 70; i++) { const y = (i * 47 + t * (190 + i % 4 * 30)) % (H + 10), x = (((i * 71 - t * (150 + i % 4 * 30) - cam * .5) % (W + 12)) + W + 12) % (W + 12); rect(x, y, 1, 2, '#e4ebef'); rect(x - 1, y + 2, 1, 2, '#e4ebef'); }
+    ctx.globalAlpha = 1;
+  }
+  if (flash > 0) { ctx.globalAlpha = flash * 2; rect(-4, -4, W + 8, H + 8, '#fff'); ctx.globalAlpha = 1; }
+}
+let hud = ''; const touch = matchMedia('(pointer: coarse)').matches;
+function drawHud() {
+  const near = clamp(100 - gap, 0, 100), rush = p.rush > 0, s = [score, near | 0, level, mode, p.papers, p.planes, p.rush.toFixed(1), who, Math.ceil(p.veto), Math.ceil(p.pencil)].join(); if (s === hud) return; hud = s;
+  $('score').textContent = score;
+  $('boost').hidden = $('menu').hidden = mode === 'title' || mode === 'over'; $('boost').className = rush ? 'box on' : 'box';
+  $('papers').textContent = rush ? 'Boost!' : `${own().papers} ${p.papers}/${papersNeeded()}`;
+  $('veto').hidden = !is('snae') && p.pencil <= 0; $('veto').textContent = is('embla') ? `Pencil ${Math.ceil(p.pencil)}` : p.veto > 0 ? `Veto in ${Math.ceil(p.veto)}` : 'Veto ready';
+  $('bar').style.width = (rush ? p.rush / TUNE.rushTime : p.papers / papersNeeded()) * 100 + '%';
+  $('throw').hidden = mode !== 'play' || p.planes <= 0; $('throw').textContent = `${is('embla') ? 'Book' : 'Throw'} ${p.planes}${touch ? '' : ' (X)'}`;
+  $('fill').style.width = near + '%'; $('fill').className = near > 80 ? 'hot' : '';
+  $('near').textContent = mode === 'title' ? 'Give chase!' : mode === 'caught' ? 'Caught!' : mode === 'over' ? 'Escaped' : near > 80 ? 'Almost got them!' : near < 20 ? 'Getting away!' : near > 55 ? 'Closing in' : 'Keep running';
+}
+
+// ---------- Input ----------
+const JUMP = ['Space', 'ArrowUp', 'KeyW'], DOWN = ['ArrowDown', 'KeyS'];
+let paused = false;
+const pause = v => { if (mode !== 'play' && v || v === paused) return; paused = v; if (v) { key.jump = key.down = false; } $('pop').textContent = v ? 'Paused. Tap or press P' : ''; $('pop').className = v ? 'on' : ''; };
+addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.code === 'KeyM') return $('mute').click();
+  if (e.code === 'KeyP' || e.code === 'Escape') return pause(!paused);
+  if (e.code === 'KeyX' || e.code === 'KeyF') { if (!e.repeat) throwPlane(); return; }
+  if (![...JUMP, ...DOWN].includes(e.code)) return;
+  if (e.target.closest && e.target.closest('button') && mode !== 'play') return;
+  e.preventDefault(); if (e.repeat) return; if (paused) return pause(false);
+  if (JUMP.includes(e.code)) { if (mode === 'title' || mode === 'over') return start(); key.jump = true; jump(); } else key.down = true;
+});
+addEventListener('keyup', e => { if (JUMP.includes(e.code)) key.jump = false; if (DOWN.includes(e.code)) key.down = false; });
+let touchY = 0;
+$('stage').addEventListener('pointerdown', e => { if (e.target.closest('button,#panel')) return; if (paused) return pause(false); if (mode !== 'play') return; touchY = e.clientY; key.jump = true; jump(); });
+addEventListener('pointermove', e => { if (key.jump && e.buttons && e.clientY - touchY > 34) { key.jump = false; key.down = true; } });
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { key.jump = key.down = false; });
+$('duck').addEventListener('pointerdown', () => { key.down = true; });
+$('throw').addEventListener('pointerdown', throwPlane);
+$('throw').addEventListener('click', e => { if (!e.detail) throwPlane(); e.currentTarget.blur(); });
+// Map picker: the town behind the card changes as you choose.
+$('maps').innerHTML = MAPS.map((m, i) => `<button id="map-${m.id}" data-map="${i}">${m.name}</button>`).join('');
+function toTitle() {
+  if (paused) pause(false);
+  mode = 'title'; $('pop').className = ''; popT = 0;
+  $('title').textContent = 'Catch that mic!'; $('msg').textContent = brief(); $('go').textContent = 'Start the chase';
+  $('help').hidden = false; $('home').hidden = true; $('panel').hidden = false; reset();
+}
+$('home').addEventListener('click', toTitle);
+$('menu').addEventListener('click', e => { e.currentTarget.blur(); toTitle(); });
+function chooseMap(i) {
+  map = i; try { localStorage.setItem('catch-that-mic-map', MAPS[i].id); } catch (e) {}
+  for (const b of $('maps').children) b.setAttribute('aria-pressed', +b.dataset.map === i);
+  if (mode === 'title') $('msg').textContent = brief(); else mode = 'title';
+  reset();
+}
+// Reporter picker: the runner behind the card changes too.
+CREW.forEach((c, i) => { const b = document.createElement('button'), a = c.art.jump, v = document.createElement('canvas'); b.id = 'who-' + c.id; b.dataset.who = i; v.width = 18; v.height = 22; v.getContext('2d').drawImage(a, 0, 0); b.append(v, c.name); $('crew').append(b); });
+function chooseWho(i) {
+  who = i; try { localStorage.setItem('catch-that-mic-who', CREW[i].id); } catch (e) {}
+  for (const b of $('crew').children) b.setAttribute('aria-pressed', +b.dataset.who === i);
+  if (mode === 'title') $('msg').textContent = brief();
+  $('skill').textContent = CREW[i].skill(); $('helpThrow').textContent = is('embla') ? 'Throw a book' : 'Throw a paper plane'; $('helpDrink').textContent = `Boost! ${own().drink || 'Coffee'} works too`; $('helpPapers').textContent = papersNeeded() + ' ' + own().help;
+  cv.setAttribute('aria-label', `${CREW[i].name} chasing VÆB, in silver coats, who hold a RÚV microphone`);
+}
+$('crew').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { chooseWho(+b.dataset.who); if (e.detail) b.blur(); } });
+$('maps').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { chooseMap(+b.dataset.map); if (e.detail) b.blur(); } });
+$('go').addEventListener('click', e => { start(); e.currentTarget.blur(); });
+$('mute').addEventListener('click', e => { muted = !muted; syncSong(); const b = $('mute'); b.textContent = muted ? 'Sound off' : 'Sound on'; b.dataset.short = muted ? 'Off' : 'On'; b.setAttribute('aria-pressed', muted); if (out) out.gain.value = muted ? 0 : .9; b.blur(); });
+addEventListener('blur', () => pause(true)); document.addEventListener('visibilitychange', () => { if (document.hidden) pause(true); });
+
+// ---------- Loop: fixed 120 steps a second ----------
+let prev = 0, acc = 0;
+function frame(now) {
+  const dt = Math.min(.05, (now - prev) / 1000 || 0); prev = now;
+  if (!paused) { acc += dt; while (acc >= 1 / 120) { update(1 / 120); acc -= 1 / 120; } music(dt); }
+  syncSong(); draw(); drawHud(); requestAnimationFrame(frame);
+}
+chooseWho(who); chooseMap(map); requestAnimationFrame(frame);
+</script>
+</body>
+</html>
