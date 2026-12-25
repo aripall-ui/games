@@ -606,6 +606,7 @@ function syncSong() {
     else if (!want[k] && !a.paused) { a.pause(); if (k === 'title') a.currentTime = 0; }
   }
   // Let the "got the mic" fanfare through, and keep the two versions on the same beat.
+  song.title.volume = song.power.volume = MUSIC_VOLUME;
   song.game.volume = mode === 'caught' ? MUSIC_VOLUME * .35 : MUSIC_VOLUME;
   const g = song.game, w = song.power, off = Math.abs(g.currentTime - w.currentTime);
   if (!up && !g.paused && !w.paused && off > .04 && off < 39 && !w.seeking && w.seekable.length && w.seekable.end(0) > g.currentTime) w.currentTime = g.currentTime;
